@@ -136,7 +136,9 @@ let map, settings = Object.assign({ base:'streets', b3d:true, city3d:false, labe
 const saveSettings = () => store.set('settings3d_v2', JSON.stringify(settings));
 const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
 // Visitors stay in the NCKU neighbourhood (Tainan campuses + surrounding streets, incl. Tainan Station)
-const BOUNDS = [[120.2075, 22.9855], [120.2305, 23.0075]], MIN_ZOOM = 15;
+const BOUNDS = [[120.2095, 22.9880], [120.2285, 23.0065]], MIN_ZOOM = 15.2;
+// Area shown clearly; everything outside is faded by a mask so the horizon doesn't reveal the rest of the city
+const VIEW = [[120.2105, 22.9895], [120.2275, 23.0055]];
 const inArea = ll => ll[1] >= BOUNDS[0][0] && ll[1] <= BOUNDS[1][0] && ll[0] >= BOUNDS[0][1] && ll[0] <= BOUNDS[1][1];
 
 async function styleFor(base) {
@@ -169,6 +171,11 @@ function addOverlays() {
   // Solid campus boundary frame
   add({ id:'g-campus-casing', type:'line', source:'ground', filter: is('campus'), layout:{ 'line-join':'round' }, paint:{ 'line-color':'#ffffff', 'line-width':['interpolate',['linear'],['zoom'],14,3,18,7], 'line-opacity': sat ? .9 : .7 } });
   add({ id:'g-campus-line', type:'line', source:'ground', filter: is('campus'), layout:{ 'line-join':'round' }, paint:{ 'line-color':'#7a1f2b', 'line-width':['interpolate',['linear'],['zoom'],14,1.5,18,3.5], 'line-opacity':.95 } });
+  const [[w, so], [e, n]] = VIEW;
+  map.addSource('mask', { type:'geojson', data:{ type:'Feature', properties:{}, geometry:{ type:'Polygon', coordinates:[
+    [[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]], [[w,so],[w,n],[e,n],[e,so],[w,so]] ] } } });
+  map.addLayer({ id:'outside-mask', type:'fill', source:'mask', paint:{ 'fill-color': sat ? '#1c1c1f' : '#ebe7e1', 'fill-opacity': .88 } });
+  map.addLayer({ id:'outside-edge', type:'line', source:'mask', paint:{ 'line-color':'#ffffff', 'line-width':10, 'line-blur':8, 'line-opacity':.9 } });
   if (!map.getSource('ncku')) map.addSource('ncku', { type:'geojson', data: footprintGeoJSON() });
   map.addLayer({ id:'ncku-3d', type:'fill-extrusion', source:'ncku', layout:{ visibility: settings.b3d ? 'visible' : 'none' }, paint:{
     'fill-extrusion-color':['case',['boolean',['feature-state','sel'],false],'#7a1f2b',['boolean',['feature-state','hover'],false],'#d98f7e',['==',['get','named'],1],'#ecd9c6','#e3dbd2'],
