@@ -23,7 +23,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -42,7 +42,7 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
@@ -132,8 +132,13 @@ const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const SAT = { version:8, glyphs: GLYPHS, sources:{ sat:{ type:'raster', tileSize:256, maxzoom:19, attribution:'Imagery © Esri, Maxar, Earthstar Geographics',
   tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } }, layers:[{ id:'sat', type:'raster', source:'sat' }] };
 const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', type:'background', paint:{ 'background-color':'#e4e1da' } }] };
-let map, settings = Object.assign({ base:'streets', b3d:true, city3d:false, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d_v2')) || {}; } catch { return {}; } })());
-const saveSettings = () => store.set('settings3d_v2', JSON.stringify(settings));
+// Layers shown only while a category is being browsed (not saved)
+let tempLayers = [];
+const pinnedCount = () => Object.values(settings.layers).filter(Boolean).length;
+const layerOn = k => !!settings.layers[k] || tempLayers.includes(k);
+function setTemp(keys) { const a = keys.slice().sort().join(), b = tempLayers.slice().sort().join(); tempLayers = keys; if (a !== b && map) refreshMarkers(); }
+let map, settings = Object.assign({ base:'streets', b3d:true, city3d:false, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d_v3')) || {}; } catch { return {}; } })());
+const saveSettings = () => store.set('settings3d_v3', JSON.stringify(settings));
 const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
 // Visitors stay in the NCKU neighbourhood (Tainan campuses + surrounding streets, incl. Tainan Station)
 const BOUNDS = [[120.2095, 22.9880], [120.2285, 23.0065]], MIN_ZOOM = 15.2;
@@ -263,7 +268,7 @@ function refreshMarkers() {
     (groups[it.kind === 'shop' ? 'food' : it.kind] || []).push(it);
   }
   for (const k in groups) {
-    if (!settings.layers[k]) continue;
+    if (!layerOn(k)) continue;
     MK[k] = groups[k].map(it => { const kk = k === 'pmoto' ? 'pmoto' : it._k; const el = markerEl(kk, KIND[kk][1], nm(it)); el.onclick = ev => { ev.stopPropagation(); openPlace(it); }; return new maplibregl.Marker({ element: el }).setLngLat(LL(it)).addTo(map); });
   }
   refreshLabels(); roadLabels();
@@ -299,6 +304,7 @@ function refreshLabels() {
 let tab = 'places', stack = [], selected = null, vehicle = store.get('vehicle') || 'car';
 const view = $('#view');
 function setTab(name, render = true) {
+  if (render && name !== 'places') setTemp([]);
   tab = name; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
   if (render) { stack = []; ({ places: viewPlaces, tours: viewTours, search: viewSearch, directions: () => viewDirections(), settings: viewSettings })[name](); }
   if (isMobile() && $('#panel').classList.contains('mini')) panelSize('');
@@ -316,6 +322,7 @@ function row(it, d, extra) {
   return `<li data-id="${esc(it.id)}"><span class="ic" style="background:${KIND[k][0]}">${esc(icon)}</span><span class="nm"><div class="t">${esc(nm(it))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}</span></li>`;
 }
 
+const CAT_LAYERS = { pay:['pay'], pcar:['pcar'], pmoto:['pmoto'], exit:['exit'], bus:['bus'], food:['food'], sight:['sight'], safety:['aed','sos','police'], atm:['atm'] };
 const CATS = () => [
   ['bldg', t('buildings'), '#7a1f2b', 'B', () => ITEMS.filter(i => i.kind === 'b')],
   ['pay', t('payEntrance'), KIND.pay[0], 'P$', () => ITEMS.filter(i => i.kind === 'exit' && i.pay)],
@@ -329,10 +336,13 @@ const CATS = () => [
   ['atm', t('atm'), KIND.atm[0], '$', () => ITEMS.filter(i => i.kind === 'atm')]
 ];
 function viewPlaces() {
+  setTemp([]);
   view.innerHTML = header(t('explore')) + `<div class="pad"><div class="cats">${CATS().map(([id, label, c, ic, f]) =>
     `<button class="cat" data-cat="${id}"><i style="background:${c}">${esc(ic)}</i><b>${esc(label)}</b><small>${esc(t('items', f().length))}</small></button>`).join('')}</div>
+    ${pinnedCount() ? `<button class="btn" id="clr" style="width:100%;margin-top:14px">✕ ${esc(t('clearIcons', pinnedCount()))}</button>` : ''}
     <p class="note" style="margin-top:14px">${esc(t('visitorNote'))}</p><button class="btn" id="og" style="width:100%">${esc(t('openGuide'))}</button></div>`;
   view.querySelectorAll('.cat').forEach(b => b.onclick = () => push(() => viewCategory(b.dataset.cat)));
+  if ($('#clr')) $('#clr').onclick = () => { for (const k in settings.layers) settings.layers[k] = false; saveSettings(); refreshMarkers(); viewPlaces(); };
   $('#og').onclick = openGuide; bind();
 }
 function viewCategory(id) {
@@ -350,10 +360,17 @@ function viewCategory(id) {
     const extra = i => i.kind === 'p' ? `${t('spaces', id === 'pmoto' ? i.moto : i.car)} · ${t(i.access)}` : i.kind === 'exit' && i.ped ? t('pedOnly') : alt(i);
     html = `<ul class="list">${items.map(([d, i]) => row(i, meLL ? d : null, extra(i))).join('')}</ul>`;
     // show this layer on the map while browsing it
-    const lk = { pay:'pay', pcar:'pcar', pmoto:'pmoto', exit:'exit', bus:'bus', food:'food', sight:'sight', safety:'aed', atm:'atm' }[id];
-    if (lk && !settings.layers[lk]) { settings.layers[lk] = true; if (id === 'safety') settings.layers.sos = settings.layers.police = true; saveSettings(); refreshMarkers(); }
+  }
+  // show this category's icons on the map only while browsing it
+  const keys = CAT_LAYERS[id] || [];
+  setTemp(keys);
+  if (keys.length) {
+    const pinned = keys.every(k => settings.layers[k]);
+    html = `<button class="btn" id="pin" aria-pressed="${pinned}" style="width:100%;margin-bottom:10px">${pinned ? '📍 ' + esc(t('unpin')) : '📌 ' + esc(t('pin'))}</button><p class="note" style="margin-top:0">${esc(t(pinned ? 'pinnedNote' : 'tempNote'))}</p>` + html;
   }
   view.innerHTML = header(label, { back: true, count: items.length }) + `<div class="pad">${html}</div>`; bind(); view.scrollTop = 0;
+  const pin = $('#pin');
+  if (pin) pin.onclick = () => { const on = !keys.every(k => settings.layers[k]); keys.forEach(k => settings.layers[k] = on); saveSettings(); refreshMarkers(); viewCategory(id); };
 }
 
 /* ---------------- place view ---------------- */
