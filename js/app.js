@@ -174,7 +174,7 @@ function addOverlays() {
   const [[w, so], [e, n]] = VIEW;
   map.addSource('mask', { type:'geojson', data:{ type:'Feature', properties:{}, geometry:{ type:'Polygon', coordinates:[
     [[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]], [[w,so],[w,n],[e,n],[e,so],[w,so]] ] } } });
-  map.addLayer({ id:'outside-mask', type:'fill', source:'mask', paint:{ 'fill-color': sat ? '#1c1c1f' : '#ebe7e1', 'fill-opacity': .88 } });
+  map.addLayer({ id:'outside-mask', type:'fill', source:'mask', paint:{ 'fill-color': sat ? '#1c1c1f' : '#ebe7e1', 'fill-opacity': .96 } });
   map.addLayer({ id:'outside-edge', type:'line', source:'mask', paint:{ 'line-color':'#ffffff', 'line-width':10, 'line-blur':8, 'line-opacity':.9 } });
   if (!map.getSource('ncku')) map.addSource('ncku', { type:'geojson', data: footprintGeoJSON() });
   map.addLayer({ id:'ncku-3d', type:'fill-extrusion', source:'ncku', layout:{ visibility: settings.b3d ? 'visible' : 'none' }, paint:{
@@ -221,7 +221,9 @@ const pad = () => isMobile() ? { bottom: innerHeight * .44, top: 60, left: 0, ri
 /* camera <-> URL (b, lat, long, p, z — same shape as Circuit/Concept3D links) */
 function readCamera() {
   const n = k => { const v = parseFloat(QS.get(k)); return isFinite(v) ? v : null; };
-  return { center: n('long') != null && n('lat') != null ? [n('long'), n('lat')] : HOME.center, zoom: n('z') ?? HOME.zoom, pitch: n('p') ?? HOME.pitch, bearing: n('b') ?? HOME.bearing };
+  const lat = n('lat'), lng = n('long');
+  const ok = lat != null && lng != null && inArea([lat, lng]); // links pointing outside the NCKU area fall back to the campus overview
+  return { center: ok ? [lng, lat] : HOME.center, zoom: ok ? Math.max(n('z') ?? HOME.zoom, MIN_ZOOM) : HOME.zoom, pitch: n('p') ?? HOME.pitch, bearing: n('b') ?? HOME.bearing };
 }
 function writeCamera() {
   const c = map.getCenter(), q = new URLSearchParams(location.search);
