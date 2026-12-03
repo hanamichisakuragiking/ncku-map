@@ -130,8 +130,8 @@ const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const SAT = { version:8, glyphs: GLYPHS, sources:{ sat:{ type:'raster', tileSize:256, maxzoom:19, attribution:'Imagery © Esri, Maxar, Earthstar Geographics',
   tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } }, layers:[{ id:'sat', type:'raster', source:'sat' }] };
 const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', type:'background', paint:{ 'background-color':'#e4e1da' } }] };
-let map, settings = Object.assign({ base:'streets', b3d:true, city3d:true, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d')) || {}; } catch { return {}; } })());
-const saveSettings = () => store.set('settings3d', JSON.stringify(settings));
+let map, settings = Object.assign({ base:'streets', b3d:true, city3d:false, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d_v2')) || {}; } catch { return {}; } })());
+const saveSettings = () => store.set('settings3d_v2', JSON.stringify(settings));
 const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
 
 async function styleFor(base) {
@@ -144,25 +144,26 @@ async function styleFor(base) {
 }
 
 function addOverlays() {
-  // tone down / toggle the basemap's own 3D buildings
   const st = map.getStyle();
-  for (const l of st.layers) {
-    if (l.type === 'fill-extrusion' && !l.id.startsWith('ncku')) {
-      map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none');
-      try { map.setPaintProperty(l.id, 'fill-extrusion-color', '#d9d6d1'); map.setPaintProperty(l.id, 'fill-extrusion-opacity', .55); } catch {}
-    }
-  }
+  // Only NCKU buildings are 3D: hide the basemap's own (OSM) 3D buildings, which overlapped ours
+  for (const l of st.layers) if (l.type === 'fill-extrusion' && !l.id.startsWith('ncku')) map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none');
+  // NCKU ground layers go *under* the basemap's text labels so street/place names stay readable
+  const before = st.layers.find(l => l.type === 'symbol')?.id;
+  const add = (layer, under = true) => map.addLayer(layer, under ? before : undefined);
   map.addSource('ground', { type:'geojson', data: groundGeoJSON() });
-  const full = !baseOk, sat = settings.base === 'satellite';
-  map.addLayer({ id:'g-campus', type:'fill', source:'ground', filter:['==',['get','cls'],'campus'], paint:{ 'fill-color':'#f6efe6', 'fill-opacity': full ? 1 : sat ? 0 : .45 } });
-  map.addLayer({ id:'g-campus-line', type:'line', source:'ground', filter:['==',['get','cls'],'campus'], paint:{ 'line-color':'#7a1f2b', 'line-width':['interpolate',['linear'],['zoom'],14,.8,18,2], 'line-opacity':.55, 'line-dasharray':[3,2] } });
-  if (full) {
-    map.addLayer({ id:'g-green', type:'fill', source:'ground', filter:['==',['get','cls'],'green'], paint:{ 'fill-color':'#cfe3b8', 'fill-opacity':.9 } });
-    map.addLayer({ id:'g-sport', type:'fill', source:'ground', filter:['==',['get','cls'],'sport'], paint:{ 'fill-color':'#b9d99a', 'fill-outline-color':'#8fb873' } });
-    map.addLayer({ id:'g-water', type:'fill', source:'ground', filter:['==',['get','cls'],'water'], paint:{ 'fill-color':'#9ccbe8' } });
-    map.addLayer({ id:'g-roadline', type:'line', source:'ground', filter:['==',['get','cls'],'roadline'], layout:{ 'line-cap':'round', 'line-join':'round' }, paint:{ 'line-color':'#ffffff', 'line-width':['interpolate',['exponential',2],['zoom'],14,6,18,48] } });
-    map.addLayer({ id:'g-road', type:'fill', source:'ground', filter:['==',['get','cls'],'road'], paint:{ 'fill-color':'#ffffff' } });
+  const sat = settings.base === 'satellite', is = c => ['==',['get','cls'],c];
+  // Opaque campus ground hides basemap building outlines inside campus (no ghost/offset duplicates)
+  add({ id:'g-campus', type:'fill', source:'ground', filter: is('campus'), paint:{ 'fill-color':'#f4eee6', 'fill-opacity': sat ? 0 : 1 } });
+  if (!sat) {
+    add({ id:'g-green', type:'fill', source:'ground', filter: is('green'), paint:{ 'fill-color':'#cfe3b8' } });
+    add({ id:'g-sport', type:'fill', source:'ground', filter: is('sport'), paint:{ 'fill-color':'#b9d99a', 'fill-outline-color':'#8fb873' } });
+    add({ id:'g-water', type:'fill', source:'ground', filter: is('water'), paint:{ 'fill-color':'#9ccbe8' } });
+    if (!baseOk) add({ id:'g-roadline', type:'line', source:'ground', filter: is('roadline'), layout:{ 'line-cap':'round', 'line-join':'round' }, paint:{ 'line-color':'#ffffff', 'line-width':['interpolate',['exponential',2],['zoom'],14,6,18,48] } });
+    add({ id:'g-road', type:'fill', source:'ground', filter: is('road'), paint:{ 'fill-color':'#ffffff' } });
   }
+  // Solid campus boundary frame
+  add({ id:'g-campus-casing', type:'line', source:'ground', filter: is('campus'), layout:{ 'line-join':'round' }, paint:{ 'line-color':'#ffffff', 'line-width':['interpolate',['linear'],['zoom'],14,3,18,7], 'line-opacity': sat ? .9 : .7 } });
+  add({ id:'g-campus-line', type:'line', source:'ground', filter: is('campus'), layout:{ 'line-join':'round' }, paint:{ 'line-color':'#7a1f2b', 'line-width':['interpolate',['linear'],['zoom'],14,1.5,18,3.5], 'line-opacity':.95 } });
   if (!map.getSource('ncku')) map.addSource('ncku', { type:'geojson', data: footprintGeoJSON() });
   map.addLayer({ id:'ncku-3d', type:'fill-extrusion', source:'ncku', layout:{ visibility: settings.b3d ? 'visible' : 'none' }, paint:{
     'fill-extrusion-color':['case',['boolean',['feature-state','sel'],false],'#7a1f2b',['boolean',['feature-state','hover'],false],'#d98f7e',['==',['get','named'],1],'#ecd9c6','#e3dbd2'],
