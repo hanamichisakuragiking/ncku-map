@@ -1,24 +1,21 @@
-# NCKU Map+ · 成大校園地圖
+# NCKU 3D Campus Map & Tours · 成大 3D 校園地圖
 
-A fast, bilingual (English / 繁體中文) campus map for **National Cheng Kung University**, built for visiting scholars and guests who need to find a building, a department, a gate, or somewhere to park.
+An interactive **3D** campus map with guided tours for **National Cheng Kung University**, in the style of virtual-tour platforms like Circuit/Concept3D (e.g. Colorado Mesa's tour map), built for visiting scholars and guests. Bilingual (English / 繁體中文), static, no API keys, deployable to GitHub Pages.
 
-It's a static site: no server and no build step. It deploys to GitHub Pages and works offline once you've opened it.
+- **Real 3D campus**: NCKU's own GIS building footprints, extruded by each building's recorded floor count (e.g. CSIE new building 12F, library 5F). Tilt, rotate, tap any building.
+- **Places / Tours / Search / Directions / Settings** panel (side panel on desktop, bottom sheet on mobile).
+- **Guided tours** that fly the camera stop to stop with narration: *Heritage Walk* (Qing city wall → Japanese-era barracks → post-war campus), *First-Day Visitor*, *Science & Engineering*. Auto-play supported.
+- **Shareable camera links** in the same shape as Circuit: `?b=-18&lat=22.9985&long=120.2195&p=58&z=16.4&place=B013` (bearing, pitch, zoom), plus `&tour=heritage`.
+- **Visitor parking logic**: every building lists the nearest *pay* entrance usable by visitors first, then permit lots (car / scooter, capacity, walking time).
+- **Search** by Chinese/English name, nickname (資工系館, 總圖, 光一舍), department or building code (`B502`).
+- **Basemaps**: streets / light (OpenFreeMap vector tiles) and satellite (Esri World Imagery); 3D city context buildings toggle.
+- Installable PWA with offline cache.
 
-## Compared with nckumap.ncku.edu.tw
-
-| | nckumap.ncku.edu.tw | NCKU Map+ |
-|---|---|---|
-| Search | Building name only | Name (zh/en), nickname (資工系館, 總圖, 光一舍), department, building code (`B502`) |
-| English | Partial | Full UI and building names, plus gate and bus-stop names translated automatically |
-| Parking | Separate page, permit lots only | Per building: nearest **pay entrance** for visitors, then permit lots, with car/scooter toggle, capacity, and walking time |
-| Directions | — | One tap opens Google Maps for walking or driving. **Drive** goes to the nearest pay-parking entrance, not a permit-only basement. |
-| Mobile | Desktop layout | Mobile-first bottom sheet, installable PWA, offline cache |
-| Sharing | — | Deep links: `…/#B013` (library) or `…/#A605` (building code) |
-| Visitor guide | — | Train, HSR, bus, and car instructions, campus letters, and how room codes work |
+Stack: [MapLibre GL JS](https://maplibre.org/) 4.7 (open-source fork of Mapbox GL), plain JS/CSS, no build step.
 
 ## Data
 
-`data/places.json` is a curated snapshot of the university's own public GIS service (`db.nckumap.ncku.edu.tw`: GeoServer WFS layers `gis_building`, `gis_parkingArea`, `gis_campusexit`, `gis_busstop`, `gis_aed`, and others, plus the `buildinfo.htm` search API for zh/en names). It contains 126 visitor-relevant buildings, 40 parking areas, 49 gates, 19 bus stops, 40 AEDs, food, ATMs, landmarks, SOS kiosks, and campus police.
+`data/places.json` (places), `data/footprints.json` (196 building outlines + floor counts, delta-encoded) and `data/descriptions.json` (building histories, zh + English summaries) are curated snapshots of the university's own public GIS service (`db.nckumap.ncku.edu.tw`: GeoServer WFS layers `gis_building`, `gis_parkingArea`, `gis_campusexit`, `gis_busstop`, `gis_aed`, and others, plus the `buildinfo.htm` search API for zh/en names). It contains 126 visitor-relevant buildings, 40 parking areas, 49 gates, 19 bus stops, 40 AEDs, food, ATMs, landmarks, SOS kiosks, and campus police.
 
 Refresh it:
 
