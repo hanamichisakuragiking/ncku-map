@@ -13,6 +13,12 @@ An interactive **3D** campus map with guided tours for **National Cheng Kung Uni
 
 Stack: [MapLibre GL JS](https://maplibre.org/) 4.7 (open-source fork of Mapbox GL), plain JS/CSS, no build step.
 
+## Disclaimer / 免責聲明
+
+本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 [nckumap.ncku.edu.tw](https://nckumap.ncku.edu.tw/) 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。
+
+This map is provided for reference only. Building, parking and other information is compiled from NCKU's public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at [nckumap.ncku.edu.tw](https://nckumap.ncku.edu.tw/) prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.
+
 ## Data
 
 `data/places.json` (places), `data/footprints.json` (196 building outlines + floor counts, delta-encoded) and `data/descriptions.json` (building histories, zh + English summaries) are curated snapshots of the university's own public GIS service (`db.nckumap.ncku.edu.tw`: GeoServer WFS layers `gis_building`, `gis_parkingArea`, `gis_campusexit`, `gis_busstop`, `gis_aed`, and others, plus the `buildinfo.htm` search API for zh/en names). It contains 126 visitor-relevant buildings, 40 parking areas, 49 gates, 19 bus stops, 40 AEDs, food, ATMs, landmarks, SOS kiosks, and campus police.

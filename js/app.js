@@ -23,7 +23,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -42,7 +42,7 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
@@ -340,7 +340,7 @@ function viewPlaces() {
   view.innerHTML = header(t('explore')) + `<div class="pad"><div class="cats">${CATS().map(([id, label, c, ic, f]) =>
     `<button class="cat" data-cat="${id}"><i style="background:${c}">${esc(ic)}</i><b>${esc(label)}</b><small>${esc(t('items', f().length))}</small></button>`).join('')}</div>
     ${pinnedCount() ? `<button class="btn" id="clr" style="width:100%;margin-top:14px">✕ ${esc(t('clearIcons', pinnedCount()))}</button>` : ''}
-    <p class="note" style="margin-top:14px">${esc(t('visitorNote'))}</p><button class="btn" id="og" style="width:100%">${esc(t('openGuide'))}</button></div>`;
+    <p class="note" style="margin-top:14px">${esc(t('visitorNote'))}</p><button class="btn" id="og" style="width:100%">${esc(t('openGuide'))}</button>${disclaimerHTML()}</div>`;
   view.querySelectorAll('.cat').forEach(b => b.onclick = () => push(() => viewCategory(b.dataset.cat)));
   if ($('#clr')) $('#clr').onclick = () => { for (const k in settings.layers) settings.layers[k] = false; saveSettings(); refreshMarkers(); viewPlaces(); };
   $('#og').onclick = openGuide; bind();
@@ -575,7 +575,7 @@ function viewSettings() {
     ${sw('s3d', settings.b3d, t('b3d'))}${sw('scity', settings.city3d, t('city3d'))}${sw('slab', settings.labels, t('labels'))}
     <div class="sec">${esc(t('layers'))}</div>${LAYER_KEYS.map(([k, l]) => sw('L_' + k, !!settings.layers[k], t(l))).join('')}
     <button class="btn" id="og" style="width:100%;margin-top:16px">${esc(t('openGuide'))}</button>
-    <p class="note">${esc(t('data', D.updated))}</p></div>`;
+    <p class="note">${esc(t('data', D.updated))}</p>${disclaimerHTML()}</div>`;
   view.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); viewSettings(); });
   view.querySelectorAll('[data-base]').forEach(b => b.onclick = async () => { settings.base = b.dataset.base; saveSettings(); viewSettings(); map.setStyle(await styleFor(settings.base), { diff:false }); });
   $('#s3d').onchange = e => { settings.b3d = e.target.checked; saveSettings(); map.setLayoutProperty('ncku-3d', 'visibility', settings.b3d ? 'visible' : 'none'); map.setLayoutProperty('ncku-flat', 'visibility', settings.b3d ? 'none' : 'visible'); };
@@ -595,6 +595,8 @@ function locate(cb) {
     if (typeof cb === 'function') cb(); else if (inArea(meLL)) map.flyTo({ center:[meLL[1], meLL[0]], zoom: Math.max(map.getZoom(), 17), padding: pad() }); else toast(t('outside'));
   }, () => { $('#loc').classList.remove('on'); toast(t('locErr')); }, { enableHighAccuracy: true, timeout: 10000 });
 }
+const disclaimerHTML = () => `<div class="note disc"><b>${esc(t('disclaimerT'))}</b><br>${esc(t('disclaimer'))}<br><a href="${OFFICIAL}" target="_blank" rel="noopener">↗ ${esc(t('official'))}（nckumap.ncku.edu.tw）</a></div>`;
+const OFFICIAL = 'https://nckumap.ncku.edu.tw/';
 const GUIDE = {
   en: `<h2>Visiting NCKU</h2><p>National Cheng Kung University's main campuses sit directly behind <b>Tainan Railway Station</b>. Tap any 3D building for details, parking and gates. Drag with two fingers (or right-drag) to tilt and rotate.</p>
   <h3>Getting here</h3><ul><li><b>Train:</b> take Tainan Station's rear (east) exit and walk along Daxue Rd. to Kuang-Fu campus, about 5 minutes.</li>
@@ -607,7 +609,7 @@ const GUIDE = {
   <li><b>開車：</b>校內多數停車場需本校停車證，請使用 <b>P$</b> 收費入口（東豐路、小東路）或成大醫院停車場。</li></ul>
   <h3>建築代碼</h3><p>教室寫作 <b>B502-12</b>：字母為校區、數字為建築，搜尋代碼即可定位。</p><h3>導覽</h3><p>「導覽」分頁提供校史散步、訪客第一天、理工巡禮三條飛行導覽。</p>`
 };
-function openGuide() { const d = $('#guide'); d.innerHTML = `<div class="gin"><button class="x" aria-label="Close">✕</button>${GUIDE[lang]}</div>`; d.querySelector('.x').onclick = () => d.close(); try { d.showModal(); } catch { d.setAttribute('open', ''); } }
+function openGuide() { const d = $('#guide'); d.innerHTML = `<div class="gin"><button class="x" aria-label="Close">✕</button>${GUIDE[lang]}<h3>${esc(t('disclaimerT'))}</h3>${disclaimerHTML()}</div>`; d.querySelector('.x').onclick = () => d.close(); try { d.showModal(); } catch { d.setAttribute('open', ''); } }
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
