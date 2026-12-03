@@ -1,370 +1,552 @@
-/* NCKU Map+ — a visitor-friendly campus map for National Cheng Kung University.
- * Data: public NCKU GIS (db.nckumap.ncku.edu.tw), snapshot in data/places.json. */
-(() => {
+/* NCKU 3D Campus Map & Tours.
+ * MapLibre GL + NCKU's own building footprints (extruded by real floor counts) + guided tours.
+ * Data: public NCKU GIS (db.nckumap.ncku.edu.tw) snapshots in /data. */
+{
 'use strict';
 
-/* ---------- i18n ---------- */
+/* ---------------- i18n ---------------- */
 const T = {
   en: {
-    searchPh: 'Search building, department, code (e.g. A605)…', guide: 'Visitor guide', locate: 'My location', basemap: 'Base map',
-    buildings: 'Buildings', carPark: 'Car parking', motoPark: 'Scooter parking', gates: 'Gates', bus: 'Bus stops', food: 'Food & shops',
-    aed: 'AED', sights: 'Landmarks', atm: 'ATM / Bank', sos: 'Emergency kiosk', police: 'Campus police',
-    walk: 'Walk', drive: 'Drive', share: 'Share', copied: 'Link copied', noResults: 'No matches. Try a department name, a nickname, or a building code.',
-    nearPark: 'Nearest parking', nearGate: 'Closest gates', nearBus: 'Nearby bus stops', car: 'Car', moto: 'Scooter',
-    spaces: n => `${n} spaces`, min: m => `${m} min walk`, permit: 'NCKU permit required', resident: 'Residents only', other: 'Restricted / ask guard',
-    payEntrance: 'Pay-parking entrance', parkHere: 'Navigate to this lot', campus: 'Campus', code: 'Bldg. code',
-    visitorNote: 'Most on-campus lots are for NCKU permit holders. Visitors driving in should use a pay-parking entrance (marked P$), the hospital car park, or street parking, then walk.',
-    fromYou: d => `${d} from you`, locErr: 'Could not get your location.', pedOnly: 'pedestrians only', kind_b: 'Building',
-    kind_p: 'Parking', kind_exit: 'Gate', kind_bus: 'Bus stop', kind_food: 'Food', kind_shop: 'Shop', kind_aed: 'AED', kind_sight: 'Landmark',
-    kind_atm: 'ATM / Bank', kind_sos: 'Emergency kiosk', kind_police: 'Campus police', osm: 'Street map', emap: 'Taiwan e-Map', photo: 'Aerial photo',
-    dataNote: d => `Data: NCKU GIS snapshot ${d}`
+    brand:'NCKU Campus', brandSub:'3D Map & Tours', tPlaces:'Places', tTours:'Tours', tSearch:'Search', tDirections:'Directions', tSettings:'Settings',
+    explore:'Explore NCKU', buildings:'Buildings', allCampuses:'Tainan campuses', otherCampuses:'Other campuses', parking:'Parking', carPark:'Car parking', motoPark:'Scooter parking',
+    payEntrance:'Pay-parking entrances', gates:'Gates', bus:'Bus stops', food:'Food & shops', sights:'Landmarks', safety:'Safety (AED · SOS · police)', atm:'ATM & banks',
+    items:n=>`${n} places`, copyLoc:'Copy location', getDir:'Get directions', copied:'Copied', walk:'Walk', drive:'Drive', transit:'Transit',
+    nearPark:'Nearest parking', nearGate:'Closest gates', nearBus:'Bus stops nearby', nearBldg:'Buildings nearby', car:'Car', moto:'Scooter',
+    spaces:n=>`${n} spaces`, min:m=>`${m} min walk`, permit:'NCKU permit required', resident:'Residents only', other:'Restricted', payE:'Pay entrance · visitors OK',
+    floors:n=>`${n} floors`, code:'Building', visitorNote:'Most on-campus lots are for NCKU permit holders. Visitors driving in should use a pay entrance (P$) or the hospital car park.',
+    searchPh:'Building, department, code (B502)…', noResults:'No matches. Try a department, nickname or building code.', recent:'Popular',
+    tourIntro:'Guided tours fly you around campus stop by stop. Tap a numbered stop or use Next.', start:'Start tour', stops:n=>`${n} stops`, km:k=>`≈ ${k} km walk`,
+    next:'Next', prev:'Back', auto:'Auto-play', stopOf:(a,b)=>`Stop ${a} of ${b}`, endTour:'End tour', finished:'Tour complete — thanks for visiting!',
+    from:'From', to:'To', myLoc:'My location', station:'Tainan Railway Station (rear exit)', hotel:'Academy Hotel (on campus)', choose:'Choose a place…',
+    straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
+    parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
+    b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', pedOnly:'Pedestrians only',
+    k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
+    noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
   zh: {
-    searchPh: '搜尋建築、系所、代碼（如 A605）…', guide: '訪客指南', locate: '我的位置', basemap: '底圖',
-    buildings: '建築', carPark: '汽車停車', motoPark: '機車停車', gates: '校門', bus: '公車站', food: '餐飲商店',
-    aed: 'AED', sights: '景點', atm: 'ATM／銀行', sos: '緊急求救亭', police: '駐警隊',
-    walk: '步行', drive: '開車', share: '分享', copied: '已複製連結', noResults: '找不到符合項目，可試試系所名稱、簡稱或建築代碼。',
-    nearPark: '最近停車場', nearGate: '最近校門', nearBus: '附近公車站', car: '汽車', moto: '機車',
-    spaces: n => `${n} 格`, min: m => `步行 ${m} 分鐘`, permit: '需本校停車證', resident: '僅限住宿生', other: '管制／請洽警衛',
-    payEntrance: '收費停車場入口', parkHere: '導航到此停車場', campus: '校區', code: '建築代碼',
-    visitorNote: '校內多數停車場僅供持本校停車證者使用。開車來訪請使用收費停車場入口（標示 P$）、成大醫院停車場或路邊停車，再步行前往。',
-    fromYou: d => `距你 ${d}`, locErr: '無法取得你的位置。', pedOnly: '僅供行人', kind_b: '建築',
-    kind_p: '停車場', kind_exit: '校門', kind_bus: '公車站', kind_food: '餐飲', kind_shop: '商店', kind_aed: 'AED', kind_sight: '景點',
-    kind_atm: 'ATM／銀行', kind_sos: '緊急求救亭', kind_police: '駐警隊', osm: '街道圖', emap: '臺灣通用電子地圖', photo: '正射影像',
-    dataNote: d => `資料：成大地理資訊系統 ${d} 快照`
+    brand:'成大校園', brandSub:'3D 地圖與導覽', tPlaces:'地點', tTours:'導覽', tSearch:'搜尋', tDirections:'路線', tSettings:'設定',
+    explore:'探索成大', buildings:'建築', allCampuses:'臺南校區', otherCampuses:'其他校區', parking:'停車', carPark:'汽車停車', motoPark:'機車停車',
+    payEntrance:'收費停車場入口', gates:'校門', bus:'公車站', food:'餐飲商店', sights:'景點', safety:'安全（AED・求救亭・駐警）', atm:'ATM／銀行',
+    items:n=>`${n} 個地點`, copyLoc:'複製位置', getDir:'規劃路線', copied:'已複製', walk:'步行', drive:'開車', transit:'大眾運輸',
+    nearPark:'最近停車場', nearGate:'最近校門', nearBus:'附近公車站', nearBldg:'附近建築', car:'汽車', moto:'機車',
+    spaces:n=>`${n} 格`, min:m=>`步行 ${m} 分鐘`, permit:'需本校停車證', resident:'僅限住宿生', other:'管制', payE:'收費入口・訪客可停',
+    floors:n=>`${n} 層樓`, code:'建築代碼', visitorNote:'校內多數停車場僅供持本校停車證者使用。開車來訪請使用收費停車場入口（P$）或成大醫院停車場。',
+    searchPh:'建築、系所、代碼（如 B502）…', noResults:'找不到符合項目，可試試系所、簡稱或建築代碼。', recent:'熱門',
+    tourIntro:'導覽會帶你逐站飛越校園，點選編號或按「下一站」。', start:'開始導覽', stops:n=>`${n} 站`, km:k=>`步行約 ${k} 公里`,
+    next:'下一站', prev:'上一站', auto:'自動播放', stopOf:(a,b)=>`第 ${a} / ${b} 站`, endTour:'結束導覽', finished:'導覽結束，歡迎再來！',
+    from:'起點', to:'終點', myLoc:'我的位置', station:'臺南火車站（後站）', hotel:'太子文旅（校內）', choose:'選擇地點…',
+    straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
+    parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
+    b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', pedOnly:'僅供行人',
+    k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
+    noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
 };
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
-let lang = store.get('lang') || ((navigator.language||'').startsWith('zh') ? 'zh' : 'en');
-const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
-const nm = it => (lang === 'en' ? (it.en || it.zh) : (it.zh || it.en));
-const alt = it => (lang === 'en' ? (it.en ? it.zh : '') : (it.en || ''));
+const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
+let lang = QS.get('lang') || store.get('lang') || ((navigator.language||'').startsWith('zh') ? 'zh' : 'en');
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
+const nm = it => lang === 'en' ? (it.en || it.zh) : (it.zh || it.en);
+const alt = it => lang === 'en' ? (it.en ? it.zh : '') : (it.en || '');
 
-/* ---------- gate / bus translation (zh → en) ---------- */
-const DICT = [
-  ['-',' · '],['、',', '],
-  ['光復校區','Kuang-Fu'],['成功校區','Cheng-Kung'],['成杏校區','Cheng-Hsing'],['自強校區','Tzu-Chiang'],['力行校區','Li-Hsing'],
-  ['敬業校區','Ching-Yeh'],['勝利校區','Sheng-Li'],['東寧校區','Dong-Ning'],['東豐路','Dongfeng Rd.'],['勝利路','Shengli Rd.'],
-  ['小東路','Xiaodong Rd.'],['長榮路','Changrong Rd.'],['大學路','Daxue Rd.'],['林森路','Linsen Rd.'],['前鋒路','Qianfeng Rd.'],
-  ['東寧路','Dongning Rd.'],['汽機車收費停車場出入門口','car & scooter pay-parking entrance'],['汽車收費停車場出入門口','car pay-parking entrance'],
-  ['機車收費停車場出入門口','scooter pay-parking entrance'],['汽機車出入門口','car & scooter entrance'],['機踏車停車場出入門口','scooter/bike parking entrance'],
-  ['汽車停車場出入門口','car park entrance'],['機車停車場出入門口','scooter parking entrance'],['機車出入門口','scooter entrance'],
-  ['腳踏車出入門口','bicycle entrance'],['醫院大門口','hospital main gate'],['大門口','main gate'],['校門口','gate'],
-  ['(僅供人進出入)',' (pedestrians only)'],['小門口','side gate'],['號公車站牌',' bus stop'],['公車站牌',' bus stop'],['台江線',' Taijiang Line']
-];
+const DICT = [['-',' · '],['、',', '],['光復校區','Kuang-Fu'],['成功校區','Cheng-Kung'],['成杏校區','Cheng-Hsing'],['自強校區','Tzu-Chiang'],['力行校區','Li-Hsing'],
+  ['敬業校區','Ching-Yeh'],['勝利校區','Sheng-Li'],['東寧校區','Dong-Ning'],['東豐路','Dongfeng Rd.'],['勝利路','Shengli Rd.'],['小東路','Xiaodong Rd.'],['長榮路','Changrong Rd.'],
+  ['大學路','Daxue Rd.'],['林森路','Linsen Rd.'],['前鋒路','Qianfeng Rd.'],['東寧路','Dongning Rd.'],['汽機車收費停車場出入門口','car & scooter pay-parking entrance'],
+  ['汽車收費停車場出入門口','car pay-parking entrance'],['機車收費停車場出入門口','scooter pay-parking entrance'],['汽機車出入門口','car & scooter entrance'],
+  ['機踏車停車場出入門口','scooter/bike parking entrance'],['汽車停車場出入門口','car park entrance'],['機車停車場出入門口','scooter parking entrance'],['機車出入門口','scooter entrance'],
+  ['腳踏車出入門口','bicycle entrance'],['醫院大門口','hospital main gate'],['大門口','main gate'],['校門口','gate'],['(僅供人進出入)',' (pedestrians only)'],['小門口','side gate'],
+  ['號公車站牌',' bus stop'],['公車站牌',' bus stop'],['台江線',' Taijiang Line']];
 const toEn = s => { let o = s; for (const [a,b] of DICT) o = o.split(a).join(b); return o.replace(/\s+/g,' ').trim(); };
 
-/* ---------- helpers ---------- */
+/* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R = 6371000, rad = x => x * Math.PI / 180;
-const dist = (a, b) => { const dLa = rad(b[0]-a[0]), dLo = rad(b[1]-a[1]); const h = Math.sin(dLa/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
-const fmtD = m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} km`;
-const walkMin = m => Math.max(1, Math.round(m * 1.3 / 75)); // 1.3 detour factor, 75 m/min
-const norm = s => String(s||'').toLowerCase().normalize('NFKC').replace(/[臺]/g,'台').replace(/[\s.\-_,·|｜()（）]/g,'');
-// history.replaceState throws in sandboxed/srcdoc frames (e.g. file previews); URL sync is a nicety, never fatal.
-const setHash = h => { try { history.replaceState(null, '', h ? '#' + encodeURIComponent(h) : location.pathname + location.search); } catch {} };
-const toast = msg => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 1800); };
+const rad = x => x * Math.PI / 180;
+const dist = (a, b) => { const h = Math.sin(rad(b[0]-a[0])/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2; return 12742000*Math.asin(Math.sqrt(h)); };
+const fmtD = m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1)} km`;
+const walkMin = m => Math.max(1, Math.round(m * 1.3 / 75));
+const norm = s => String(s||'').toLowerCase().normalize('NFKC').replace(/臺/g,'台').replace(/[\s.\-_,·|｜()（）]/g,'');
+const toast = msg => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 1700); };
+const isMobile = () => innerWidth <= 760;
+const KIND = { b:['#7a1f2b',''], pcar:['#1f6feb','P'], pmoto:['#0e9f6e','M'], pay:['#b45309','P$'], exit:['#6b4fbb','G'], bus:['#d97706','B'], food:['#c2410c','F'],
+  shop:['#c2410c','S'], aed:['#dc2626','+'], sight:['#0f766e','★'], atm:['#475569','$'], sos:['#be123c','!'], police:['#1e3a8a','P'] };
+const LL = it => [it.ll[1], it.ll[0]]; // [lng,lat] for MapLibre
 
-const KIND = {
-  b:     { color: 'var(--bldg)',  icon: '' ,  hex:'#7a1f2b' },
-  pcar:  { color: 'var(--car)',   icon: 'P',  hex:'#1f6feb' },
-  pmoto: { color: 'var(--moto)',  icon: 'M',  hex:'#0e9f6e' },
-  pay:   { color: 'var(--pay)',   icon: 'P$', hex:'#b45309' },
-  exit:  { color: 'var(--gate)',  icon: '🚪', hex:'#6b4fbb' },
-  bus:   { color: 'var(--bus)',   icon: '🚌', hex:'#d97706' },
-  food:  { color: 'var(--food)',  icon: '🍴', hex:'#c2410c' },
-  shop:  { color: 'var(--food)',  icon: '🛒', hex:'#c2410c' },
-  aed:   { color: 'var(--aed)',   icon: '♥',  hex:'#dc2626' },
-  sight: { color: 'var(--sight)', icon: '★',  hex:'#0f766e' },
-  atm:   { color: '#475569',      icon: '$',  hex:'#475569' },
-  sos:   { color: '#be123c',      icon: 'SOS',hex:'#be123c' },
-  police:{ color: '#1e3a8a',      icon: '👮', hex:'#1e3a8a' }
-};
-
-/* ---------- state ---------- */
-let D, ITEMS = [], BY_ID = new Map(), map, layers = {}, hlMarker, meMarker, myLL = null, vehicle = store.get('vehicle') || 'car', current = null;
-
+/* ---------------- data ---------------- */
+let D, FP, DESC, ITEMS = [], BY_ID = new Map(), CAMPUS = {};
 async function loadData() {
   if (window.__NCKU_DATA__) return window.__NCKU_DATA__;
-  const r = await fetch('data/places.json', { cache: 'no-cache' });
-  return r.json();
+  const g = p => fetch(p).then(r => r.json());
+  const [places, footprints, desc] = await Promise.all([g('data/places.json'), g('data/footprints.json'), g('data/descriptions.json')]);
+  return { places, footprints, desc };
 }
-
 function buildItems() {
-  const campus = Object.fromEntries(D.campus.map(c => [c[0], { zh: c[1], en: c[2] }]));
-  D.b.forEach(([id, code, zh, en, kw, la, lo]) => add({ kind:'b', id, code, zh, en, kw, ll:[la,lo], campus: campus[id[0]] }));
-  D.p.forEach(([zh, en, car, moto, access, la, lo], i) => add({ kind:'p', id:'P'+i, zh, en, car, moto, access, ll:[la,lo] }));
-  D.exit.forEach(([zh, la, lo], i) => add({ kind:'exit', id:'X'+i, zh, en: toEn(zh), ll:[la,lo], pay: /收費/.test(zh), ped: /僅供人/.test(zh), car: /汽/.test(zh) }));
-  for (const k of ['bus','aed','shop','food','atm','sight','sos','police']) {
-    (D[k]||[]).forEach((r, i) => { const has = r.length === 4; add({ kind:k, id:k+i, zh:r[0], en: has ? r[1] : (k==='bus'||k==='exit' ? toEn(r[0]) : ''), ll: has ? [r[2],r[3]] : [r[1],r[2]] }); });
-  }
-  ITEMS.forEach(it => { it._s = norm([it.zh, it.en, it.code, it.id, it.kw].join(' ')); });
+  D.campus.forEach(c => CAMPUS[c[0]] = { zh: c[1], en: c[2] });
+  const add = it => { if (it.ll && it.ll[0] != null) { ITEMS.push(it); BY_ID.set(it.id, it); } };
+  D.b.forEach(([id, code, zh, en, kw, la, lo]) => add({ kind:'b', id, code, zh, en, kw, ll:[la,lo], campus: id[0] }));
+  D.p.forEach(([zh, en, car, moto, access, la, lo], i) => add({ kind:'p', id:'P'+i, zh, en, car, moto, access, ll:[la,lo], _k: car ? 'pcar' : 'pmoto' }));
+  D.exit.forEach(([zh, la, lo], i) => { const pay = /收費/.test(zh); add({ kind:'exit', id:'X'+i, zh, en: toEn(zh), ll:[la,lo], pay, ped: /僅供人/.test(zh), car: /汽/.test(zh), _k: pay ? 'pay' : 'exit' }); });
+  for (const k of ['bus','aed','shop','food','atm','sight','sos','police'])
+    (D[k]||[]).forEach((r, i) => { const four = r.length === 4; add({ kind:k, id:k+i, zh:r[0], en: four ? r[1] : (k==='bus' ? toEn(r[0]) : ''), ll: four ? [r[2],r[3]] : [r[1],r[2]], _k:k }); });
+  ITEMS.forEach(it => { it._k = it._k || it.kind; it._s = norm([it.zh, it.en, it.code, it.id, it.kw].join(' ')); });
+  // floors from footprints
+  const fl = {}; FP.f.forEach(([id, f]) => { if (f) fl[id] = Math.max(fl[id]||0, f); });
+  ITEMS.forEach(it => { if (it.kind === 'b' && fl[it.id]) it.floors = fl[it.id]; });
 }
-function add(it){ if (!it.ll || it.ll[0] == null) return; ITEMS.push(it); BY_ID.set(it.id, it); }
+function footprintGeoJSON() {
+  const [oLat, oLng] = FP.origin, feats = [];
+  FP.f.forEach(([id, floors, d], i) => {
+    let la = 0, lo = 0; const ring = [];
+    for (let k = 0; k < d.length; k += 2) { la += d[k]; lo += d[k+1]; ring.push([oLng + lo/1e5, oLat + la/1e5]); }
+    ring.push(ring[0]);
+    const it = BY_ID.get(id);
+    feats.push({ type:'Feature', id: i, properties: { bid: id, h: floors ? floors * 3.8 : 5, named: it ? 1 : 0 }, geometry: { type:'Polygon', coordinates: [ring] } });
+  });
+  return { type:'FeatureCollection', features: feats };
+}
+const FID = new Map(); // bid -> [feature ids]
 
-/* ---------- map ---------- */
-function initMap() {
-  map = L.map('map', { zoomControl: false, attributionControl: true, minZoom: 6, maxZoom: 20 }).setView([22.9985, 120.2190], 16);
-  const base = {
-    osm:  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors' }),
-    emap: L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: '© 內政部國土測繪中心 NLSC' }),
-    photo:L.tileLayer('https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: '© 內政部國土測繪中心 NLSC' })
-  };
-  let cur = store.get('base') || 'osm'; base[cur].addTo(map);
-  $('#layerBtn').onclick = () => {
-    const keys = Object.keys(base); map.removeLayer(base[cur]); cur = keys[(keys.indexOf(cur)+1) % keys.length];
-    base[cur].addTo(map); store.set('base', cur); toast(t(cur));
-  };
-  L.control.zoom({ position: 'bottomleft' }).addTo(map);
-  map.attributionControl.addAttribution(`<a href="https://nckumap.ncku.edu.tw/" target="_blank" rel="noopener">NCKU GIS</a>`);
+/* ---------------- map ---------------- */
+const STYLE_URL = { streets:'https://tiles.openfreemap.org/styles/liberty', light:'https://tiles.openfreemap.org/styles/positron' };
+const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+const SAT = { version:8, glyphs: GLYPHS, sources:{ sat:{ type:'raster', tileSize:256, maxzoom:19, attribution:'Imagery © Esri, Maxar, Earthstar Geographics',
+  tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } }, layers:[{ id:'sat', type:'raster', source:'sat' }] };
+const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', type:'background', paint:{ 'background-color':'#ebe7e1' } }] };
+let map, settings = Object.assign({ base:'streets', b3d:true, city3d:true, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d')) || {}; } catch { return {}; } })());
+const saveSettings = () => store.set('settings3d', JSON.stringify(settings));
+const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
 
-  const mk = (it, cls, html) => {
-    const icon = L.divIcon({ className: '', html: `<div class="${cls}" style="background:${KIND[cls==='bdot'?'b':it._k].hex}">${html||''}</div>`, iconSize: cls==='bdot'?[12,12]:[22,22], iconAnchor: cls==='bdot'?[6,6]:[11,11] });
-    const m = L.marker(it.ll, { icon, title: nm(it), keyboard: true, riseOnHover: true }).on('click', () => select(it));
-    m._it = it; return m;
-  };
-  const g = () => L.layerGroup();
-  layers = { b:g(), pcar:g(), pmoto:g(), pay:g(), exit:g(), bus:g(), food:g(), aed:g(), sight:g(), atm:g(), sos:g(), police:g(), labels:g() };
-  for (const it of ITEMS) {
-    if (it.kind === 'b') {
-      layers.b.addLayer(mk(it, 'bdot'));
-      if (it.code || /館|大樓|堂/.test(it.zh)) { const tt = L.tooltip({ permanent: true, direction: 'right', className: 'lbl', offset: [6,0], interactive: false }).setLatLng(it.ll); tt._it = it; layers.labels.addLayer(tt); }
-    } else if (it.kind === 'p') {
-      it._k = it.car ? 'pcar' : 'pmoto';
-      if (it.car) layers.pcar.addLayer(mk(it, 'mk', 'P'));
-      if (it.moto) layers.pmoto.addLayer(mk({ ...it, _k: 'pmoto' }, 'mk', 'M'));
-    } else if (it.kind === 'exit') {
-      if (it.pay) { it._k = 'pay'; layers.pay.addLayer(mk(it, 'mk', 'P$')); }
-      it._k = it._k || 'exit'; layers.exit.addLayer(mk({ ...it, _k: 'exit' }, 'mk', '🚪'));
-    } else {
-      const k = it.kind === 'shop' ? 'food' : it.kind; it._k = it.kind;
-      layers[k].addLayer(mk(it, 'mk', KIND[it.kind].icon));
+async function styleFor(base) {
+  if (base === 'satellite') return SAT;
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(STYLE_URL[base], { signal: ctl.signal }); clearTimeout(tm);
+    if (!r.ok) throw 0; return await r.json();
+  } catch { return FALLBACK; }
+}
+
+function addOverlays() {
+  // tone down / toggle the basemap's own 3D buildings
+  const st = map.getStyle();
+  for (const l of st.layers) {
+    if (l.type === 'fill-extrusion' && !l.id.startsWith('ncku')) {
+      map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none');
+      try { map.setPaintProperty(l.id, 'fill-extrusion-color', '#d9d6d1'); map.setPaintProperty(l.id, 'fill-extrusion-opacity', .55); } catch {}
     }
   }
-  map.on('zoomend', refreshLabels);
+  if (!map.getSource('ncku')) map.addSource('ncku', { type:'geojson', data: footprintGeoJSON() });
+  map.addLayer({ id:'ncku-3d', type:'fill-extrusion', source:'ncku', layout:{ visibility: settings.b3d ? 'visible' : 'none' }, paint:{
+    'fill-extrusion-color':['case',['boolean',['feature-state','sel'],false],'#7a1f2b',['boolean',['feature-state','hover'],false],'#d98f7e',['==',['get','named'],1],'#ecd9c6','#e3dbd2'],
+    'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.5,['get','h']],
+    'fill-extrusion-base':0, 'fill-extrusion-opacity':.95, 'fill-extrusion-vertical-gradient':true } });
+  map.addLayer({ id:'ncku-flat', type:'fill', source:'ncku', layout:{ visibility: settings.b3d ? 'none' : 'visible' }, paint:{
+    'fill-color':['case',['boolean',['feature-state','sel'],false],'#7a1f2b','#e2c4ad'], 'fill-outline-color':'#9a6b5b', 'fill-opacity':.9 } });
+  map.addSource('route', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
+  map.addLayer({ id:'route-casing', type:'line', source:'route', paint:{ 'line-color':'#fff', 'line-width':8, 'line-opacity':.9 }, layout:{ 'line-cap':'round', 'line-join':'round' } });
+  map.addLayer({ id:'route', type:'line', source:'route', paint:{ 'line-color':'#7a1f2b', 'line-width':4, 'line-dasharray':[1.2,1.2] }, layout:{ 'line-cap':'round', 'line-join':'round' } });
+  FID.clear(); footprintGeoJSON().features.forEach(f => { const a = FID.get(f.properties.bid) || []; a.push(f.id); FID.set(f.properties.bid, a); });
+  if (selected && selected.kind === 'b') setSel(selected.id, true);
+  if (tour) drawTourRoute();
 }
 
-/* building labels: only at high zoom, rendered in current language */
-function refreshLabels() {
-  const z = map.getZoom(), show = z >= 18 && map.hasLayer(layers.b);
-  if (!show) { map.removeLayer(layers.labels); return; }
-  layers.labels.eachLayer(tt => tt.setContent(esc(nm(tt._it))));
-  layers.labels.addTo(map);
-}
+let hoverB = null, selB = null;
+function setState(bid, key, on) { (FID.get(bid) || []).forEach(id => map.setFeatureState({ source:'ncku', id }, { [key]: on })); }
+function setSel(bid, on) { if (map.getSource('ncku')) setState(bid, 'sel', on); }
 
-/* ---------- chips (layer toggles) ---------- */
-const CHIPS = [
-  ['b','buildings',true],['pay','payEntrance',true],['pcar','carPark',false],['pmoto','motoPark',false],['exit','gates',false],
-  ['bus','bus',false],['food','food',false],['sight','sights',false],['aed','aed',false],['atm','atm',false],['sos','sos',false],['police','police',false]
-];
-let chipState = (() => { try { return JSON.parse(store.get('chips')) || {}; } catch { return {}; } })();
-function renderChips() {
-  const el = $('#chips'); el.innerHTML = '';
-  for (const [k, label, def] of CHIPS) {
-    const on = chipState[k] ?? def;
-    const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', on);
-    b.innerHTML = `<i style="background:${KIND[k].hex}"></i>${esc(t(label))}`;
-    b.onclick = () => { chipState[k] = !(chipState[k] ?? def); store.set('chips', JSON.stringify(chipState)); applyChips(); renderChips(); };
-    el.append(b);
+async function initMap() {
+  const cam = readCamera();
+  map = new maplibregl.Map({ container:'map', style: await styleFor(settings.base), center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing,
+    maxPitch: 75, attributionControl:{ compact:true }, hash:false, localIdeographFontFamily:"'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" });
+  map.on('style.load', addOverlays);
+  map.on('load', () => { $('#loading').classList.add('done'); refreshMarkers(); });
+  setTimeout(() => $('#loading').classList.add('done'), 8000);
+  map.on('mousemove', 'ncku-3d', e => { const b = e.features[0]?.properties.bid; if (b !== hoverB) { if (hoverB) setState(hoverB,'hover',false); hoverB = b; if (b) setState(b,'hover',true); } map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'ncku-3d', () => { if (hoverB) setState(hoverB,'hover',false); hoverB = null; map.getCanvas().style.cursor = ''; });
+  const clickB = e => { const b = e.features[0]?.properties.bid; const it = BY_ID.get(b); if (it) { openPlace(it); } else if (b) toast(b); };
+  map.on('click', 'ncku-3d', clickB); map.on('click', 'ncku-flat', clickB);
+  map.on('moveend', writeCamera);
+  map.on('moveend', refreshLabels);
+  map.on('rotate', () => { $('#needle').style.transform = `rotate(${-map.getBearing()}deg)`; });
+  map.on('pitchend', () => { $('#tiltLbl').textContent = map.getPitch() > 10 ? t('tilt2d') : t('tilt3d'); });
+  $('#zin').onclick = () => map.zoomIn(); $('#zout').onclick = () => map.zoomOut();
+  $('#north').onclick = () => map.easeTo({ bearing:0 });
+  $('#tilt').onclick = () => map.easeTo({ pitch: map.getPitch() > 10 ? 0 : 60, duration: 700 });
+  $('#loc').onclick = locate;
+  $('#home').onclick = e => { e.preventDefault(); map.flyTo({ ...HOME, padding: pad() }); };
+}
+const pad = () => isMobile() ? { bottom: innerHeight * .44, top: 60, left: 0, right: 0 } : { right: 410, left: 60, top: 40, bottom: 40 };
+
+/* camera <-> URL (b, lat, long, p, z — same shape as Circuit/Concept3D links) */
+function readCamera() {
+  const n = k => { const v = parseFloat(QS.get(k)); return isFinite(v) ? v : null; };
+  return { center: n('long') != null && n('lat') != null ? [n('long'), n('lat')] : HOME.center, zoom: n('z') ?? HOME.zoom, pitch: n('p') ?? HOME.pitch, bearing: n('b') ?? HOME.bearing };
+}
+function writeCamera() {
+  const c = map.getCenter(), q = new URLSearchParams(location.search);
+  q.set('b', map.getBearing().toFixed(2)); q.set('lat', c.lat.toFixed(6)); q.set('long', c.lng.toFixed(6)); q.set('p', map.getPitch().toFixed(2)); q.set('z', map.getZoom().toFixed(2));
+  selected ? q.set('place', selected.id) : q.delete('place');
+  tour ? q.set('tour', tour.id) : q.delete('tour');
+  try { history.replaceState(null, '', '?' + q.toString()); } catch {}
+}
+const shareURL = () => { const base = /^https?:/.test(location.href) ? location.href.split('?')[0].split('#')[0] : 'https://hanamichisakuragiking.github.io/ncku-map/'; return base + location.search; };
+
+/* ---------------- HTML markers (POIs, labels, selection) ---------------- */
+const MK = { labels: [] }; let selMarker, meMarker, meLL = null;
+function markerEl(k, text, title) { const el = document.createElement('div'); el.className = 'stop'; el.style.cssText = `background:${KIND[k][0]};border-radius:9px;width:24px;height:24px;font-size:${text.length > 1 ? 9.5 : 12}px`; el.textContent = text; el.title = title; return el; }
+function refreshMarkers() {
+  for (const k in MK) if (k !== 'labels') { MK[k].forEach(m => m.remove()); delete MK[k]; }
+  const groups = { pay:[], pcar:[], pmoto:[], exit:[], bus:[], food:[], sight:[], aed:[], atm:[], sos:[], police:[] };
+  for (const it of ITEMS) {
+    if (it.kind === 'b') continue;
+    if (it.kind === 'p') { if (it.car) groups.pcar.push(it); if (it.moto) groups.pmoto.push(it); continue; }
+    if (it.kind === 'exit') { (it.pay ? groups.pay : groups.exit).push(it); continue; }
+    (groups[it.kind === 'shop' ? 'food' : it.kind] || []).push(it);
   }
-  applyChips();
-}
-function applyChips() {
-  for (const [k,,def] of CHIPS) { const on = chipState[k] ?? def; on ? layers[k].addTo(map) : map.removeLayer(layers[k]); }
+  for (const k in groups) {
+    if (!settings.layers[k]) continue;
+    MK[k] = groups[k].map(it => { const kk = k === 'pmoto' ? 'pmoto' : it._k; const el = markerEl(kk, KIND[kk][1], nm(it)); el.onclick = ev => { ev.stopPropagation(); openPlace(it); }; return new maplibregl.Marker({ element: el }).setLngLat(LL(it)).addTo(map); });
+  }
   refreshLabels();
 }
+function refreshLabels() {
+  MK.labels.forEach(m => m.remove()); MK.labels = [];
+  if (!map || !settings.labels || map.getZoom() < 17) return;
+  const bounds = map.getBounds(), placed = [];
+  // taller buildings get first claim on label space; skip labels that would overlap one already placed
+  const cand = ITEMS.filter(it => it.kind === 'b' && it.code && bounds.contains(LL(it))).sort((a, b) => (b.floors||0) - (a.floors||0));
+  for (const it of cand) {
+    const p = map.project(LL(it)), w = Math.min(160, nm(it).length * (lang === 'zh' ? 12 : 6.8)); p.y -= (it.floors || 2) * 2;
+    if (placed.some(q => Math.abs(q.x - p.x) < (q.w + w) / 2 + 6 && Math.abs(q.y - p.y) < 18)) continue;
+    placed.push({ x: p.x, y: p.y, w });
+    const el = document.createElement('div');
+    el.style.cssText = 'font:700 11.5px/1.15 system-ui,"Noto Sans TC",sans-serif;color:#3a0d13;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;white-space:nowrap;pointer-events:auto;cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis';
+    el.textContent = nm(it).split('｜')[0].split(' | ')[0]; el.onclick = ev => { ev.stopPropagation(); openPlace(it); };
+    MK.labels.push(new maplibregl.Marker({ element: el, anchor:'bottom', offset:[0, -(it.floors||2) * 2] }).setLngLat(LL(it)).addTo(map));
+  }
+}
 
-/* ---------- search ---------- */
-let resIdx = -1, resList = [];
+/* ---------------- panel navigation ---------------- */
+let tab = 'places', stack = [], selected = null, vehicle = store.get('vehicle') || 'car';
+const view = $('#view');
+function setTab(name, render = true) {
+  tab = name; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  if (render) { stack = []; ({ places: viewPlaces, tours: viewTours, search: viewSearch, directions: () => viewDirections(), settings: viewSettings })[name](); }
+  if (isMobile() && $('#panel').classList.contains('mini')) panelSize('');
+}
+function push(fn) { stack.push(fn); fn(); }
+function back() { stack.pop(); (stack[stack.length-1] || viewPlaces)(); if (!stack.length) clearSelection(); }
+const header = (title, opts = {}) => `<div class="hd">${opts.back ? `<button class="back" data-act="back" aria-label="Back">‹</button>` : ''}<h2>${esc(title)}</h2>${opts.count != null ? `<span class="count">${opts.count}</span>` : ''}</div>`;
+function bind() {
+  view.querySelectorAll('[data-act=back]').forEach(b => b.onclick = back);
+  view.querySelectorAll('[data-id]').forEach(li => li.onclick = () => openPlace(BY_ID.get(li.dataset.id)));
+}
+function row(it, d, extra) {
+  const k = it._k, sub = [extra ?? [it.code, alt(it)].filter(Boolean).join(' · '), d != null ? `${fmtD(d)} · ${t('min', walkMin(d))}` : ''].filter(Boolean).join(' · ');
+  const icon = it.kind === 'b' ? (it.code ? it.code[0] : '◆') : KIND[k][1];
+  return `<li data-id="${esc(it.id)}"><span class="ic" style="background:${KIND[k][0]}">${esc(icon)}</span><span class="nm"><div class="t">${esc(nm(it))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}</span></li>`;
+}
+
+const CATS = () => [
+  ['bldg', t('buildings'), '#7a1f2b', 'B', () => ITEMS.filter(i => i.kind === 'b')],
+  ['pay', t('payEntrance'), KIND.pay[0], 'P$', () => ITEMS.filter(i => i.kind === 'exit' && i.pay)],
+  ['pcar', t('carPark'), KIND.pcar[0], 'P', () => ITEMS.filter(i => i.kind === 'p' && i.car)],
+  ['pmoto', t('motoPark'), KIND.pmoto[0], 'M', () => ITEMS.filter(i => i.kind === 'p' && i.moto)],
+  ['exit', t('gates'), KIND.exit[0], 'G', () => ITEMS.filter(i => i.kind === 'exit' && !i.pay)],
+  ['bus', t('bus'), KIND.bus[0], 'B', () => ITEMS.filter(i => i.kind === 'bus')],
+  ['food', t('food'), KIND.food[0], 'F', () => ITEMS.filter(i => i.kind === 'food' || i.kind === 'shop')],
+  ['sight', t('sights'), KIND.sight[0], '★', () => ITEMS.filter(i => i.kind === 'sight')],
+  ['safety', t('safety'), KIND.aed[0], '+', () => ITEMS.filter(i => ['aed','sos','police'].includes(i.kind))],
+  ['atm', t('atm'), KIND.atm[0], '$', () => ITEMS.filter(i => i.kind === 'atm')]
+];
+function viewPlaces() {
+  view.innerHTML = header(t('explore')) + `<div class="pad"><div class="cats">${CATS().map(([id, label, c, ic, f]) =>
+    `<button class="cat" data-cat="${id}"><i style="background:${c}">${esc(ic)}</i><b>${esc(label)}</b><small>${esc(t('items', f().length))}</small></button>`).join('')}</div>
+    <p class="note" style="margin-top:14px">${esc(t('visitorNote'))}</p><button class="btn" id="og" style="width:100%">${esc(t('openGuide'))}</button></div>`;
+  view.querySelectorAll('.cat').forEach(b => b.onclick = () => push(() => viewCategory(b.dataset.cat)));
+  $('#og').onclick = openGuide; bind();
+}
+function viewCategory(id) {
+  const [, label, , , f] = CATS().find(c => c[0] === id);
+  let items = f(), html = '';
+  if (id === 'bldg') {
+    const main = 'ABCDEFGL'.split(''), byC = {};
+    items.forEach(i => (byC[i.campus] = byC[i.campus] || []).push(i));
+    const sortB = a => a.sort((x, y) => (x.code || 'Z').localeCompare(y.code || 'Z'));
+    for (const c of [...main, ...Object.keys(byC).filter(c => !main.includes(c))]) if (byC[c])
+      html += `<div class="grp">${esc(c)} · ${esc(lang === 'en' ? CAMPUS[c]?.en : CAMPUS[c]?.zh)}</div><ul class="list">${sortB(byC[c]).map(i => row(i)).join('')}</ul>`;
+  } else {
+    const ref = meLL || HOME.center.slice().reverse();
+    items = items.map(i => [dist(ref, i.ll), i]).sort((a, b) => a[0] - b[0]);
+    const extra = i => i.kind === 'p' ? `${t('spaces', id === 'pmoto' ? i.moto : i.car)} · ${t(i.access)}` : i.kind === 'exit' && i.ped ? t('pedOnly') : alt(i);
+    html = `<ul class="list">${items.map(([d, i]) => row(i, meLL ? d : null, extra(i))).join('')}</ul>`;
+    // show this layer on the map while browsing it
+    const lk = { pay:'pay', pcar:'pcar', pmoto:'pmoto', exit:'exit', bus:'bus', food:'food', sight:'sight', safety:'aed', atm:'atm' }[id];
+    if (lk && !settings.layers[lk]) { settings.layers[lk] = true; if (id === 'safety') settings.layers.sos = settings.layers.police = true; saveSettings(); refreshMarkers(); }
+  }
+  view.innerHTML = header(label, { back: true, count: items.length }) + `<div class="pad">${html}</div>`; bind(); view.scrollTop = 0;
+}
+
+/* ---------------- place view ---------------- */
+function nearest(ll, pred, n) { return ITEMS.filter(pred).map(i => [dist(ll, i.ll), i]).sort((a, b) => a[0] - b[0]).slice(0, n); }
+function openPlace(it, { fly = true } = {}) {
+  if (!it) return;
+  if (tab !== 'places') setTab('places', false);
+  if (!stack.length) stack.push(viewPlaces);
+  if (stack.length && stack[stack.length-1]._place) stack.pop();
+  const fn = () => viewPlace(it); fn._place = true; stack.push(fn); fn();
+  select(it, fly);
+}
+function select(it, fly) {
+  if (selected?.kind === 'b') setSel(selected.id, false);
+  selMarker?.remove(); selMarker = null; selected = it;
+  if (it.kind === 'b') setSel(it.id, true);
+  else { const el = document.createElement('div'); el.className = 'pinm'; el.innerHTML = `<span>${esc(KIND[it._k][1] || '●')}</span>`; el.style.background = KIND[it._k][0]; selMarker = new maplibregl.Marker({ element: el, anchor:'bottom' }).setLngLat(LL(it)).addTo(map); }
+  if (fly) map.flyTo({ center: LL(it), zoom: Math.max(map.getZoom(), it.kind === 'b' ? 17.6 : 18), pitch: Math.max(map.getPitch(), 55), bearing: map.getBearing(), padding: pad(), duration: 1400, essential: true });
+  else writeCamera();
+}
+function clearSelection() { if (selected?.kind === 'b') setSel(selected.id, false); selMarker?.remove(); selMarker = null; selected = null; writeCamera(); }
+function viewPlace(it) {
+  const desc = it.kind === 'b' && DESC.d[it.id] ? (lang === 'en' ? DESC.d[it.id][1] || DESC.d[it.id][0] : DESC.d[it.id][0] || DESC.d[it.id][1]) : '';
+  const campus = CAMPUS[it.campus] ? (lang === 'en' ? CAMPUS[it.campus].en : CAMPUS[it.campus].zh) : '';
+  const crumb = [`<a data-act="back">${esc(t('explore'))}</a>`, esc(t('k_' + it.kind))].concat(campus ? [esc(campus)] : []).join(' › ');
+  const tags = [];
+  if (it.kind === 'p') { if (it.car) tags.push(`${t('car')} · ${t('spaces', it.car)}`); if (it.moto) tags.push(`${t('moto')} · ${t('spaces', it.moto)}`); }
+  if (meLL) tags.push(`${fmtD(dist(meLL, it.ll))}`);
+  const warn = it.kind === 'p' ? t(it.access) : it.ped ? t('pedOnly') : it.pay ? t('payE') : '';
+  let html = header(nm(it), { back: true }) + `<div class="pad place">`;
+  if (it.kind === 'b') html += `<div class="hero"><svg viewBox="0 0 120 100" aria-hidden="true">${Array.from({ length: Math.min(it.floors || 3, 14) }, (_, i) => `<rect x="20" y="${92 - (i+1)*6}" width="70" height="5" fill="#fff"/>`).join('')}</svg>
+     <div class="code">${esc(it.code || it.id)}</div><div class="meta">${esc([it.floors ? t('floors', it.floors) : '', campus].filter(Boolean).join(' · '))}</div></div>`;
+  html += `<p class="crumb">${crumb}</p><h1>${esc(nm(it))}</h1>${alt(it) ? `<p class="alt">${esc(alt(it))}</p>` : ''}
+    <div class="tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}${warn ? `<span class="tag warn">${esc(warn)}</span>` : ''}</div>
+    <div class="btns"><button class="btn" id="cp">⧉ ${esc(t('copyLoc'))}</button><button class="btn solid" id="gd">➜ ${esc(t('getDir'))}</button></div>
+    ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}`;
+  if (it.kind === 'b' || it.kind === 'sight') {
+    const pk = vehicle === 'car' ? [...nearest(it.ll, x => x.kind === 'exit' && x.pay && x.car, 1), ...nearest(it.ll, x => x.kind === 'p' && x.car, 3)] : nearest(it.ll, x => x.kind === 'p' && x.moto, 4);
+    html += `<div class="sec">${esc(t('nearPark'))}<span class="seg"><button data-v="car" aria-pressed="${vehicle==='car'}">${esc(t('car'))}</button><button data-v="moto" aria-pressed="${vehicle==='moto'}">${esc(t('moto'))}</button></span></div>
+      <ul class="list">${pk.map(([d, p]) => row(p, d, p.kind === 'exit' ? t('payE') : `${t('spaces', vehicle === 'car' ? p.car : p.moto)} · ${t(p.access)}`)).join('')}</ul>`;
+    html += `<div class="sec">${esc(t('nearGate'))}</div><ul class="list">${nearest(it.ll, x => x.kind === 'exit' && !x.pay, 2).map(([d, x]) => row(x, d, x.ped ? t('pedOnly') : '')).join('')}</ul>`;
+    html += `<div class="sec">${esc(t('nearBus'))}</div><ul class="list">${nearest(it.ll, x => x.kind === 'bus', 2).map(([d, x]) => row(x, d, '')).join('')}</ul>`;
+  } else {
+    html += `<div class="sec">${esc(t('nearBldg'))}</div><ul class="list">${nearest(it.ll, x => x.kind === 'b' && !!x.code, 4).map(([d, x]) => row(x, d)).join('')}</ul>`;
+    if (it.kind === 'p' && it.access === 'permit') html += `<p class="note">${esc(t('visitorNote'))}</p>`;
+  }
+  html += `<p class="note" style="font-size:11.5px">${esc(t('data', D.updated))}</p></div>`;
+  view.innerHTML = html; bind(); view.scrollTop = 0;
+  view.querySelectorAll('.crumb [data-act=back]').forEach(a => a.onclick = () => { stack = []; clearSelection(); viewPlaces(); });
+  view.querySelectorAll('.seg button').forEach(b => b.onclick = () => { vehicle = b.dataset.v; store.set('vehicle', vehicle); viewPlace(it); });
+  $('#cp').onclick = async () => { const s = `${nm(it)} — ${it.ll[0].toFixed(6)}, ${it.ll[1].toFixed(6)}\n${shareURL()}`; try { await navigator.clipboard.writeText(s); toast(t('copied')); } catch { toast(`${it.ll[0].toFixed(6)}, ${it.ll[1].toFixed(6)}`); } };
+  $('#gd').onclick = () => { setTab('directions', false); viewDirections(it); };
+}
+
+/* ---------------- search ---------------- */
 function search(q) {
   const n = norm(q); if (!n) return [];
-  const out = [];
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean).map(norm), out = [];
   for (const it of ITEMS) {
-    let s = 0;
-    const code = norm(it.code), name = norm(it.zh), en = norm(it.en);
-    if (code && code === n) s = 100;
-    else if (name === n || en === n) s = 90;
-    else if (name.startsWith(n) || en.startsWith(n)) s = 70;
-    else if (it._s.includes(n)) s = 50;
-    else {
-      // all tokens present (e.g. "civil eng")
-      const toks = q.toLowerCase().split(/\s+/).filter(Boolean).map(norm);
-      if (toks.length > 1 && toks.every(tk => it._s.includes(tk))) s = 40;
-    }
-    if (!s) continue;
-    if (it.kind === 'b') s += 8; else if (it.kind === 'p' || it.kind === 'sight') s += 4;
-    if (myLL) s -= Math.min(6, dist(myLL, it.ll) / 1000);
-    out.push([s, it]);
+    const code = norm(it.code), z = norm(it.zh), e = norm(it.en); let s = 0;
+    if (code && code === n) s = 100; else if (z === n || e === n) s = 90; else if (z.startsWith(n) || e.startsWith(n)) s = 70;
+    else if (it._s.includes(n)) s = 50; else if (toks.length > 1 && toks.every(k => it._s.includes(k))) s = 40;
+    if (!s) continue; s += it.kind === 'b' ? 8 : (it.kind === 'p' || it.kind === 'sight') ? 4 : 0; out.push([s, it]);
   }
-  // collapse duplicate names (e.g. many "7-11 bus stop")
   const seen = new Set();
-  return out.sort((a,b) => b[0]-a[0]).map(x => x[1]).filter(it => { const k = it.kind + it.zh; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
+  return out.sort((a, b) => b[0] - a[0]).map(x => x[1]).filter(i => { const k = i.kind + i.zh; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);
 }
-function renderResults(q) {
-  const ul = $('#results'); resList = search(q); resIdx = -1;
-  if (!q.trim()) { ul.hidden = true; return; }
-  ul.innerHTML = resList.length ? resList.map((it, i) => {
-    const k = it._k || it.kind, sub = [it.code, alt(it), t('kind_' + (it.kind === 'p' ? 'p' : it.kind))].filter(Boolean).join(' · ');
-    return `<li role="option" data-i="${i}"><span class="dot" style="background:${KIND[k].hex}">${it.kind==='b' ? (it.code ? it.code[0] : '◆') : KIND[k].icon}</span><span><div class="t">${esc(nm(it))}</div><div class="s">${esc(sub)}</div></span></li>`;
-  }).join('') : `<li class="empty">${esc(t('noResults'))}</li>`;
-  ul.hidden = false;
-  ul.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => pick(+li.dataset.i));
-}
-function pick(i) { const it = resList[i]; if (!it) return; $('#results').hidden = true; $('#q').blur(); select(it); }
-
-/* ---------- selection & detail sheet ---------- */
-function nearest(ll, pred, n) { return ITEMS.filter(pred).map(it => [dist(ll, it.ll), it]).sort((a,b) => a[0]-b[0]).slice(0, n); }
-const gmaps = (ll, mode) => `https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}&travelmode=${mode}`;
-
-function select(it, { fly = true, push = true } = {}) {
-  current = it;
-  if (hlMarker) map.removeLayer(hlMarker);
-  const k = it._k || it.kind;
-  hlMarker = L.marker(it.ll, { icon: L.divIcon({ className: '', html: `<div class="pin hl" style="background:${KIND[k].hex}"><span>${it.kind==='b' ? '●' : esc(KIND[k].icon)}</span></div>`, iconSize: [30,30], iconAnchor: [15,30] }), zIndexOffset: 1000 }).addTo(map);
-  if (fly) {
-    const z = Math.max(map.getZoom(), 18);
-    const px = map.project(it.ll, z); if (innerWidth < 860) px.y += innerHeight * 0.2;
-    map.flyTo(map.unproject(px, z), z, { duration: .6 });
-  }
-  if (push) setHash(it.id);
-  renderSheet();
+let lastQ = '';
+function viewSearch() {
+  view.innerHTML = header(t('tSearch')) + `<div class="pad"><label class="field"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+    <input id="q" type="search" autocomplete="off" placeholder="${esc(t('searchPh'))}" value="${esc(lastQ)}"></label><div id="res"></div></div>`;
+  const q = $('#q'), res = $('#res');
+  const POP = ['B013','A028','A029','C009','G210','B102','D202','A012','E048','B018'];
+  const draw = () => {
+    lastQ = q.value; const r = search(q.value);
+    res.innerHTML = q.value.trim() ? (r.length ? `<ul class="list">${r.map(i => row(i, null, [i.code, alt(i), t('k_' + i.kind)].filter(Boolean).join(' · '))).join('')}</ul>` : `<p class="note">${esc(t('noResults'))}</p>`)
+      : `<div class="grp">${esc(t('recent'))}</div><ul class="list">${POP.map(id => BY_ID.get(id)).filter(Boolean).map(i => row(i)).join('')}</ul>`;
+    res.querySelectorAll('[data-id]').forEach(li => li.onclick = () => openPlace(BY_ID.get(li.dataset.id)));
+  };
+  q.oninput = draw; q.onkeydown = e => { if (e.key === 'Enter') { const r = search(q.value); if (r[0]) openPlace(r[0]); } };
+  draw(); if (!isMobile()) q.focus();
 }
 
-function renderSheet() {
-  const it = current; if (!it) return;
-  const k = it._k || it.kind, el = $('#sheetBody');
-  const tags = [];
-  if (it.code) tags.push(`${t('code')} ${it.code}`);
-  if (it.campus) tags.push(lang === 'en' ? it.campus.en : it.campus.zh);
-  if (it.kind === 'p') {
-    if (it.car) tags.push(`${t('car')} · ${t('spaces', it.car)}`);
-    if (it.moto) tags.push(`${t('moto')} · ${t('spaces', it.moto)}`);
-  }
-  if (myLL) tags.push(t('fromYou', fmtD(dist(myLL, it.ll))));
-  const warn = it.kind === 'p' ? `<span class="tag warn">${esc(t(it.access))}</span>` : it.ped ? `<span class="tag warn">${esc(t('pedOnly'))}</span>` : it.pay ? `<span class="tag warn">${esc(t('payEntrance'))}</span>` : '';
-
-  let html = `<h2>${esc(nm(it))}</h2>${alt(it) ? `<p class="sub">${esc(alt(it))}</p>` : ''}
-    <div class="tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}${warn}</div>
-    <div class="actions">
-      <a class="act primary" href="${gmaps(it.ll,'walking')}" target="_blank" rel="noopener"><b>🚶</b>${esc(t('walk'))}</a>
-      <a class="act" href="${gmaps(it.kind==='b' ? bestCarTarget(it).ll : it.ll,'driving')}" target="_blank" rel="noopener"><b>🚗</b>${esc(t('drive'))}</a>
-      <button class="act" id="shareBtn"><b>↗</b>${esc(t('share'))}</button>
-    </div>`;
-
-  if (it.kind === 'b' || it.kind === 'sight') {
-    // Cars: always lead with the nearest pay entrance (usable by visitors), then the closest permit lots.
-    const pk = vehicle === 'car'
-      ? [...nearest(it.ll, x => x.kind === 'exit' && x.pay && x.car, 1), ...nearest(it.ll, x => x.kind === 'p' && x.car, 3)]
-      : nearest(it.ll, x => x.kind === 'p' && x.moto, 4);
-    html += `<h3 style="display:flex;justify-content:space-between;align-items:center">${esc(t('nearPark'))}
-      <span class="seg"><button data-v="car" aria-pressed="${vehicle==='car'}">${esc(t('car'))}</button><button data-v="moto" aria-pressed="${vehicle==='moto'}">${esc(t('moto'))}</button></span></h3>
-      <ul class="near">${pk.map(([d, p]) => row(p, d, p.kind === 'exit' ? t('payEntrance') : `${t('spaces', vehicle==='car' ? p.car : p.moto)} · ${t(p.access)}`)).join('')}</ul>`;
-    if (vehicle === 'car') html += `<div class="note">${esc(t('visitorNote'))}</div>`;
-    const gates = nearest(it.ll, x => x.kind === 'exit' && !x.pay, 2);
-    html += `<h3>${esc(t('nearGate'))}</h3><ul class="near">${gates.map(([d,x]) => row(x, d)).join('')}</ul>`;
-    const bus = nearest(it.ll, x => x.kind === 'bus', 2);
-    html += `<h3>${esc(t('nearBus'))}</h3><ul class="near">${bus.map(([d,x]) => row(x, d)).join('')}</ul>`;
-  } else if (it.kind === 'p' || it.kind === 'exit') {
-    const bl = nearest(it.ll, x => x.kind === 'b' && !!x.code, 4);
-    html += `<h3>${esc(t('buildings'))}</h3><ul class="near">${bl.map(([d,x]) => row(x, d)).join('')}</ul>`;
-    if (it.kind === 'p' && it.access === 'permit') html += `<div class="note">${esc(t('visitorNote'))}</div>`;
-  }
-  html += `<p class="sub" style="margin-top:14px;font-size:11.5px">${esc(t('dataNote', D.updated))}</p>`;
-  el.innerHTML = html;
-
-  el.querySelectorAll('.near li').forEach(li => li.onclick = () => select(BY_ID.get(li.dataset.id)));
-  el.querySelectorAll('.seg button').forEach(b => b.onclick = () => { vehicle = b.dataset.v; store.set('vehicle', vehicle); renderSheet(); });
-  $('#shareBtn').onclick = share;
-  $('#sheet').hidden = false; document.body.classList.add('sheet-open');
+/* ---------------- directions ---------------- */
+const STATION = { id:'_station', kind:'b', zh:'臺南火車站（後站）', en:'Tainan Station (rear exit)', ll:[22.99716, 120.21310], _k:'b' };
+let dirFrom = 'me', dirTo = null;
+function viewDirections(to) {
+  if (to) dirTo = to; to = dirTo;
+  const opts = ITEMS.filter(i => i.kind === 'b' && i.code).sort((a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant' : 'en'));
+  const fromOpts = [['me', t('myLoc')], ['_station', t('station')], ['G210', t('hotel')], ...opts.map(i => [i.id, nm(i)])];
+  let html = header(t('tDirections')) + `<div class="pad">
+    <span class="lbl">${esc(t('from'))}</span><label class="field"><select id="df">${fromOpts.map(([v, l]) => `<option value="${esc(v)}" ${v === dirFrom ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <span class="lbl">${esc(t('to'))}</span><label class="field"><select id="dt"><option value="">${esc(t('choose'))}</option>${ITEMS.filter(i => i.kind === 'b' || i.kind === 'sight' || i.kind === 'p').map(i => `<option value="${esc(i.id)}" ${to && to.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></label>`;
+  const from = dirFrom === 'me' ? (meLL ? { ll: meLL } : null) : dirFrom === '_station' ? STATION : BY_ID.get(dirFrom);
+  if (to && from) {
+    const d = dist(from.ll, to.ll);
+    const car = to.kind === 'b' || to.kind === 'sight' ? nearest(to.ll, x => x.kind === 'exit' && x.pay && x.car, 1)[0] : null;
+    const gm = (dest, mode) => `https://www.google.com/maps/dir/?api=1${dirFrom === 'me' ? '' : `&origin=${from.ll[0]},${from.ll[1]}`}&destination=${dest[0]},${dest[1]}&travelmode=${mode}`;
+    html += `<div class="big">${esc(t('min', walkMin(d)))}</div><p class="alt" style="margin:0 0 12px">${esc(fmtD(d))} ${esc(t('straight'))}</p>
+      <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="${gm(to.ll, 'walking')}">🚶 ${esc(t('walk'))}</a><a class="btn" target="_blank" rel="noopener" href="${gm(to.ll, 'transit')}">🚌 ${esc(t('transit'))}</a></div>`;
+    if (car) html += `<div class="sec">${esc(t('parkFor'))}</div><ul class="list">${row(car[1], car[0], t('payE'))}</ul>
+      <a class="btn" style="width:100%" target="_blank" rel="noopener" href="${gm(car[1].ll, 'driving')}">🚗 ${esc(t('drive'))} → ${esc(nm(car[1]))}</a>`;
+    html += `<p class="note">${esc(t('dirNote'))}</p>`;
+    setRoute([from.ll, to.ll]);
+    const b = new maplibregl.LngLatBounds(); b.extend([from.ll[1], from.ll[0]]); b.extend(LL(to));
+    map.fitBounds(b, { padding: { ...pad(), top: 80, left: 80 }, maxZoom: 17.5, pitch: 45, duration: 1000 });
+  } else if (dirFrom === 'me' && !meLL) { html += `<button class="btn" id="getLoc" style="width:100%">◎ ${esc(t('myLoc'))}</button>`; setRoute([]); }
+  view.innerHTML = html + '</div>'; bind();
+  $('#df').onchange = e => { dirFrom = e.target.value; viewDirections(); };
+  $('#dt').onchange = e => { dirTo = BY_ID.get(e.target.value) || null; viewDirections(); };
+  $('#getLoc') && ($('#getLoc').onclick = () => locate(() => viewDirections()));
 }
-function row(x, d, extra) {
-  const k = x._k || x.kind, sub = [extra, `${fmtD(d)} · ${t('min', walkMin(d))}`].filter(Boolean).join(' · ');
-  return `<li data-id="${esc(x.id)}"><span class="ic" style="background:${KIND[k].hex}">${x.kind==='b' ? '◆' : esc(KIND[k].icon)}</span><span class="nm"><div>${esc(nm(x))}</div><div>${esc(sub)}</div></span></li>`;
-}
-// For "Drive" on a building: send visitors to the nearest pay-parking entrance, not the (permit-only) building itself.
-function bestCarTarget(b) { const n = nearest(b.ll, x => x.kind === 'exit' && x.pay && x.car, 1)[0]; return n && n[0] < 900 ? n[1] : b; }
+function setRoute(pts) { const s = map.getSource('route'); if (s) s.setData({ type:'FeatureCollection', features: pts.length > 1 ? [{ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts.map(p => [p[1], p[0]]) } }] : [] }); }
 
-async function share() {
-  const base = /^https?:/.test(location.href) ? location.href.split('#')[0] : 'https://hanamichisakuragiking.github.io/ncku-map/';
-  const url = base + '#' + encodeURIComponent(current.id);
-  const title = nm(current);
-  try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch { return; }
-  try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { prompt('URL', url); }
-}
-function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); if (hlMarker) map.removeLayer(hlMarker); current = null; setHash(''); }
-
-/* ---------- location ---------- */
-function locate() {
-  if (!navigator.geolocation) return toast(t('locErr'));
-  $('#locBtn').classList.add('on');
-  navigator.geolocation.getCurrentPosition(p => {
-    myLL = [p.coords.latitude, p.coords.longitude];
-    if (meMarker) meMarker.setLatLng(myLL); else meMarker = L.marker(myLL, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [16,16], iconAnchor: [8,8] }), interactive: false }).addTo(map);
-    map.flyTo(myLL, Math.max(map.getZoom(), 17), { duration: .6 });
-    if (current) renderSheet();
-  }, () => { $('#locBtn').classList.remove('on'); toast(t('locErr')); }, { enableHighAccuracy: true, timeout: 10000 });
-}
-
-/* ---------- visitor guide ---------- */
-const GUIDE = {
-  en: `<h2>Visiting NCKU</h2><p>National Cheng Kung University's main campuses sit right behind <b>Tainan Railway Station</b> in East District, Tainan. Search any building, department or code above — each place shows the nearest parking, gate and bus stop.</p>
-  <h3>Getting here</h3><ul>
-  <li><b>By train:</b> Leave Tainan Station by the rear (east) exit — Daxue Rd. leads straight to the Kuang-Fu campus gate, about 5 minutes on foot.</li>
-  <li><b>By High Speed Rail:</b> From THSR Tainan, take the TRA Shalun Line to Tainan Station, then walk as above.</li>
-  <li><b>By bus:</b> City bus stops ring the campus on Shengli, Xiaodong, Changrong and Linsen Rd. Tap the "Bus stops" layer.</li>
-  <li><b>By car:</b> Most on-campus lots need an NCKU permit. Use a <b>P$ pay-parking entrance</b> (Li-Hsing / Dongfeng Rd., Cheng-Hsing / Xiaodong Rd.) or the hospital car park. "Drive" on a building routes you to the nearest pay entrance.</li></ul>
-  <h3>Campuses</h3><p>Kuang-Fu (A, admin & liberal arts) · Cheng-Kung (B, science & engineering, main library) · Cheng-Hsing (C, medicine) · Tzu-Chiang (D, EE/ME/aero) · Li-Hsing (E, hospital, social sciences) · Ching-Yeh (F) · Sheng-Li (G, dorms, Academy Hotel) · Dong-Ning (L, guest houses).</p>
-  <h3>Building codes</h3><p>Rooms are often written like <b>B502-12</b>: the letter is the campus and the number the building. Type the code (e.g. <i>B502</i>) to jump there.</p>
-  <h3>Help</h3><p>Campus police (駐警隊) are marked on the map. Emergency kiosks (SOS) connect you to them directly.</p>`,
-  zh: `<h2>成大訪客指南</h2><p>成功大學主要校區位於<b>臺南火車站</b>後站旁（臺南市東區）。在上方輸入建築、系所或代碼，每個地點都會顯示最近的停車場、校門與公車站。</p>
-  <h3>交通方式</h3><ul>
-  <li><b>火車：</b>臺南火車站後站出口沿大學路直行，約 5 分鐘即達光復校區校門。</li>
-  <li><b>高鐵：</b>高鐵臺南站轉乘臺鐵沙崙線至臺南站，再步行前往。</li>
-  <li><b>公車：</b>勝利路、小東路、長榮路、林森路皆有公車站，可開啟「公車站」圖層。</li>
-  <li><b>開車：</b>校內多數停車場需本校停車證。請使用 <b>P$ 收費停車場入口</b>（力行校區東豐路、成杏校區小東路）或成大醫院停車場。點建築的「開車」會導航至最近的收費入口。</li></ul>
-  <h3>校區</h3><p>光復（A，行政／文學院）· 成功（B，理工、總圖）· 成杏（C，醫學院）· 自強（D，電機／機械／航太）· 力行（E，醫院、社科院）· 敬業（F）· 勝利（G，宿舍、太子文旅）· 東寧（L，招待所）。</p>
-  <h3>建築代碼</h3><p>教室常寫作 <b>B502-12</b>：字母為校區、數字為建築。直接輸入代碼（如 <i>B502</i>）即可定位。</p>
-  <h3>求助</h3><p>地圖上標示駐警隊位置；緊急求救亭（SOS）可直接連線駐警隊。</p>`
+/* ---------------- tours ---------------- */
+const TOURS = [
+  { id:'heritage', c1:'#7a1f2b', c2:'#c2543f', icon:'史',
+    t:{ en:'Heritage Walk', zh:'校史散步' },
+    d:{ en:'From Qing-dynasty city walls and Japanese-era barracks to the post-war campus: NCKU’s century of architecture.', zh:'從清代城垣、日治兵營到戰後校園，走過成大百年建築。' },
+    stops:['b:A026','b:A012','s:榕園','s:成功湖','b:A027','b:A006','b:A023','b:B018','b:B017','b:G001','b:G070'] },
+  { id:'firstday', c1:'#0f766e', c2:'#3aa58f', icon:'訪',
+    t:{ en:'First-Day Visitor', zh:'訪客第一天' },
+    d:{ en:'The places a visiting scholar needs on day one: the front gate, administration and international office, library, hotel and hospital.', zh:'訪問學者第一天會用到的地方：校門、行政與國際處、圖書館、住宿與醫院。' },
+    stops:['b:A034','b:A028','b:A029','b:B013','b:B006','b:G210','b:C009','b:L078'] },
+  { id:'engineering', c1:'#1e3a8a', c2:'#3b6fd8', icon:'工',
+    t:{ en:'Science & Engineering', zh:'理工巡禮' },
+    d:{ en:'NCKU’s engineering heartland: science, civil, computer science, electrical, chemical, mechanical and aerospace.', zh:'成大理工重鎮：理學院、土木、資工、電機、化工、機械與航太。' },
+    stops:['b:B104','b:B010','b:B026','b:B102','b:D202','b:D001','b:D003','b:D006','b:B067'] }
+];
+const TOUR_NOTES = { // extra narration for stops without an NCKU description
+  A034:{ en:'Coming from Tainan Station’s rear exit, walk east along Daxue Rd. and you arrive here at Kuang-Fu campus’s front gate.', zh:'從臺南火車站後站沿大學路往東走，就會抵達光復校區前門。' },
+  G210:{ en:'Academy Hotel (太子文旅) on Sheng-Li campus is the on-campus hotel, a short walk from most departments.', zh:'位於勝利校區的太子文旅是校內住宿，步行即可到達多數系館。' },
+  L078:{ en:'Apartments for visiting faculty on Dongning Rd. Lane 93, in the quiet Dong-Ning campus.', zh:'東寧路93巷學人宿舍，位於安靜的東寧校區。' },
+  D202:{ en:'The Chi-Mei Building houses Electrical Engineering and the College of EECS.', zh:'奇美大樓為電機系及電資學院所在。' },
+  D001:{ en:'Chemical Engineering Building.', zh:'化學工程學系館。' }, D003:{ en:'Mechanical Engineering Building.', zh:'機械工程學系館。' },
+  D006:{ en:'Department of Aeronautics and Astronautics, founded 1976.', zh:'航空太空工程學系，創立於1976年。' },
+  B102:{ en:'The 12-storey new Computer Science & Information Engineering building.', zh:'12層樓的資訊工程系新館。' }
 };
-function openGuide() { const d = $('#guide'); d.innerHTML = `<div class="gin"><button class="icon-btn x" aria-label="Close">✕</button>${GUIDE[lang]}</div>`; d.querySelector('.x').onclick = () => d.close(); d.showModal(); }
+const resolve = ref => { const [k, v] = ref.split(':'); return k === 'b' ? BY_ID.get(v) : ITEMS.find(i => i.kind === 'sight' && i.zh === v); };
+const tourLen = tr => { const s = tr.stops.map(resolve).filter(Boolean); let m = 0; for (let i = 1; i < s.length; i++) m += dist(s[i-1].ll, s[i].ll); return (m * 1.3 / 1000).toFixed(1); };
+function viewTours() {
+  view.innerHTML = header(t('tTours'), { count: TOURS.length }) + `<div class="pad"><p class="note" style="margin-top:0">${esc(t('tourIntro'))}</p>${TOURS.map(tr => `
+    <div class="tour" style="--c1:${tr.c1};--c2:${tr.c2}"><div class="art">${esc(tr.icon)}</div><div class="body"><h3>${esc(tr.t[lang])}</h3><p>${esc(tr.d[lang])}</p>
+    <div class="meta">${esc(t('stops', tr.stops.length))} · ${esc(t('km', tourLen(tr)))}</div><button class="btn solid" data-tour="${tr.id}">▶ ${esc(t('start'))}</button></div></div>`).join('')}</div>`;
+  view.querySelectorAll('[data-tour]').forEach(b => b.onclick = () => startTour(b.dataset.tour));
+}
+let tour = null, tourMarkers = [], autoTimer = null;
+function startTour(id, at = 0) {
+  const tr = TOURS.find(x => x.id === id); if (!tr) return;
+  endTour(true);
+  tour = { ...tr, stopsR: tr.stops.map(resolve).filter(Boolean), i: at, auto: false };
+  document.body.classList.add('touring'); $('#tourbar').hidden = false;
+  drawTourRoute(); goStop(at);
+}
+function drawTourRoute() {
+  tourMarkers.forEach(m => m.remove()); tourMarkers = [];
+  if (!tour) return;
+  setRoute(tour.stopsR.map(s => s.ll));
+  tour.stopsR.forEach((s, i) => { const el = document.createElement('div'); el.className = 'stop' + (i === tour.i ? ' on' : ''); el.textContent = i + 1; el.title = nm(s); el.onclick = ev => { ev.stopPropagation(); goStop(i); }; tourMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(LL(s)).addTo(map)); });
+}
+function goStop(i) {
+  if (!tour) return; tour.i = Math.max(0, Math.min(tour.stopsR.length - 1, i));
+  const s = tour.stopsR[tour.i];
+  tourMarkers.forEach((m, k) => m.getElement().classList.toggle('on', k === tour.i));
+  if (selected?.kind === 'b') setSel(selected.id, false);
+  selected = s; if (s.kind === 'b') setSel(s.id, true);
+  const bearing = -30 + tour.i * 38;
+  const padding = isMobile() ? { bottom: 230, top: 40, left: 0, right: 0 } : { right: 410, bottom: 200, left: 40, top: 40 };
+  map.flyTo({ center: LL(s), zoom: 18.2, pitch: 62, bearing, padding, duration: 2600, essential: true });
+  const dd = s.kind === 'b' && DESC.d[s.id] ? (lang === 'en' ? DESC.d[s.id][1] || DESC.d[s.id][0] : DESC.d[s.id][0] || DESC.d[s.id][1]) : '';
+  const note = TOUR_NOTES[s.id]?.[lang] || dd || alt(s);
+  const n = tour.stopsR.length, last = tour.i === n - 1;
+  $('#tourbar').innerHTML = `<div class="top"><span class="num">${tour.i + 1}</span><h3>${esc(nm(s))}</h3><button class="x" id="tx" aria-label="${esc(t('endTour'))}">✕</button></div>
+    <div style="font-size:12px;color:var(--muted)">${esc(tour.t[lang])} · ${esc(t('stopOf', tour.i + 1, n))}</div>
+    <div class="prog"><i style="width:${(tour.i + 1) / n * 100}%"></i></div><p>${esc(note)}</p>
+    <div class="ctl"><button class="btn" id="tp" ${tour.i === 0 ? 'disabled style="opacity:.4"' : ''}>‹ ${esc(t('prev'))}</button>
+    <button class="btn" id="ta" aria-pressed="${tour.auto}">${tour.auto ? '❚❚' : '▶'} ${esc(t('auto'))}</button>
+    <button class="btn solid" id="tn">${last ? esc(t('endTour')) : esc(t('next')) + ' ›'}</button></div>`;
+  $('#tx').onclick = () => endTour(); $('#tp').onclick = () => goStop(tour.i - 1);
+  $('#tn').onclick = () => last ? (toast(t('finished')), endTour()) : goStop(tour.i + 1);
+  $('#ta').onclick = () => { tour.auto = !tour.auto; schedule(); goStop(tour.i); };
+  schedule(); writeCamera();
+}
+function schedule() { clearTimeout(autoTimer); if (tour?.auto) autoTimer = setTimeout(() => { if (!tour) return; tour.i < tour.stopsR.length - 1 ? goStop(tour.i + 1) : (toast(t('finished')), endTour()); }, 11000); }
+function endTour(silent) {
+  clearTimeout(autoTimer); tourMarkers.forEach(m => m.remove()); tourMarkers = [];
+  if (!tour) return; tour = null; setRoute([]); $('#tourbar').hidden = true; document.body.classList.remove('touring');
+  if (selected?.kind === 'b') setSel(selected.id, false); selected = null;
+  if (!silent) { map.flyTo({ ...HOME, padding: pad(), duration: 1600 }); writeCamera(); }
+}
 
-/* ---------- language ---------- */
+/* ---------------- settings ---------------- */
+const LAYER_KEYS = [['pay','payEntrance'],['pcar','carPark'],['pmoto','motoPark'],['exit','gates'],['bus','bus'],['food','food'],['sight','sights'],['aed','k_aed'],['sos','k_sos'],['police','k_police'],['atm','atm']];
+function viewSettings() {
+  const sw = (id, on, label) => `<label class="row"><span>${esc(label)}</span><input type="checkbox" class="switch" id="${id}" ${on ? 'checked' : ''}></label>`;
+  view.innerHTML = header(t('tSettings')) + `<div class="pad">
+    <div class="row"><span>${esc(t('language'))}</span><span class="seg"><button data-lang="en" aria-pressed="${lang==='en'}">English</button><button data-lang="zh" aria-pressed="${lang==='zh'}">中文</button></span></div>
+    <div class="row"><span>${esc(t('basemap'))}</span><span class="seg">${['streets','light','satellite'].map(b => `<button data-base="${b}" aria-pressed="${settings.base===b}">${esc(t(b))}</button>`).join('')}</span></div>
+    ${sw('s3d', settings.b3d, t('b3d'))}${sw('scity', settings.city3d, t('city3d'))}${sw('slab', settings.labels, t('labels'))}
+    <div class="sec">${esc(t('layers'))}</div>${LAYER_KEYS.map(([k, l]) => sw('L_' + k, !!settings.layers[k], t(l))).join('')}
+    <button class="btn" id="og" style="width:100%;margin-top:16px">${esc(t('openGuide'))}</button>
+    <p class="note">${esc(t('data', D.updated))}</p></div>`;
+  view.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); viewSettings(); });
+  view.querySelectorAll('[data-base]').forEach(b => b.onclick = async () => { settings.base = b.dataset.base; saveSettings(); viewSettings(); map.setStyle(await styleFor(settings.base), { diff:false }); });
+  $('#s3d').onchange = e => { settings.b3d = e.target.checked; saveSettings(); map.setLayoutProperty('ncku-3d', 'visibility', settings.b3d ? 'visible' : 'none'); map.setLayoutProperty('ncku-flat', 'visibility', settings.b3d ? 'none' : 'visible'); };
+  $('#scity').onchange = e => { settings.city3d = e.target.checked; saveSettings(); map.getStyle().layers.filter(l => l.type === 'fill-extrusion' && !l.id.startsWith('ncku')).forEach(l => map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none')); };
+  $('#slab').onchange = e => { settings.labels = e.target.checked; saveSettings(); refreshLabels(); };
+  LAYER_KEYS.forEach(([k]) => $('#L_' + k).onchange = e => { settings.layers[k] = e.target.checked; saveSettings(); refreshMarkers(); });
+  $('#og').onclick = openGuide;
+}
+
+/* ---------------- misc ---------------- */
+function locate(cb) {
+  if (!navigator.geolocation) return toast(t('locErr'));
+  $('#loc').classList.add('on');
+  navigator.geolocation.getCurrentPosition(p => {
+    meLL = [p.coords.latitude, p.coords.longitude];
+    if (!meMarker) { const el = document.createElement('div'); el.className = 'me'; meMarker = new maplibregl.Marker({ element: el }).setLngLat([meLL[1], meLL[0]]).addTo(map); } else meMarker.setLngLat([meLL[1], meLL[0]]);
+    if (typeof cb === 'function') cb(); else map.flyTo({ center:[meLL[1], meLL[0]], zoom: Math.max(map.getZoom(), 17), padding: pad() });
+  }, () => { $('#loc').classList.remove('on'); toast(t('locErr')); }, { enableHighAccuracy: true, timeout: 10000 });
+}
+const GUIDE = {
+  en: `<h2>Visiting NCKU</h2><p>National Cheng Kung University's main campuses sit directly behind <b>Tainan Railway Station</b>. Tap any 3D building for details, parking and gates. Drag with two fingers (or right-drag) to tilt and rotate.</p>
+  <h3>Getting here</h3><ul><li><b>Train:</b> take Tainan Station's rear (east) exit and walk along Daxue Rd. to Kuang-Fu campus, about 5 minutes.</li>
+  <li><b>High Speed Rail:</b> from THSR Tainan, take the TRA Shalun Line to Tainan Station.</li>
+  <li><b>Car:</b> most campus lots need an NCKU permit. Use a <b>P$</b> pay entrance (Dongfeng Rd. / Xiaodong Rd.) or the hospital car park.</li></ul>
+  <h3>Building codes</h3><p>Rooms are written like <b>B502-12</b>: the letter is the campus, the number the building. Search the code to jump there.</p>
+  <h3>Tours</h3><p>Open <b>Tours</b> for guided fly-throughs: Heritage Walk, First-Day Visitor, Science &amp; Engineering.</p>`,
+  zh: `<h2>成大訪客指南</h2><p>成功大學主要校區就在<b>臺南火車站</b>後站旁。點任一棟 3D 建築可查看資訊、停車與校門。雙指拖曳（或右鍵拖曳）可傾斜與旋轉地圖。</p>
+  <h3>交通</h3><ul><li><b>火車：</b>臺南火車站後站出口沿大學路步行約 5 分鐘即達光復校區。</li><li><b>高鐵：</b>高鐵臺南站轉乘臺鐵沙崙線至臺南站。</li>
+  <li><b>開車：</b>校內多數停車場需本校停車證，請使用 <b>P$</b> 收費入口（東豐路、小東路）或成大醫院停車場。</li></ul>
+  <h3>建築代碼</h3><p>教室寫作 <b>B502-12</b>：字母為校區、數字為建築，搜尋代碼即可定位。</p><h3>導覽</h3><p>「導覽」分頁提供校史散步、訪客第一天、理工巡禮三條飛行導覽。</p>`
+};
+function openGuide() { const d = $('#guide'); d.innerHTML = `<div class="gin"><button class="x" aria-label="Close">✕</button>${GUIDE[lang]}</div>`; d.querySelector('.x').onclick = () => d.close(); try { d.showModal(); } catch { d.setAttribute('open', ''); } }
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-  $('#lang').textContent = lang === 'zh' ? 'EN' : '中文';
-  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
-  document.querySelectorAll('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); e.setAttribute('aria-label', e.title); });
-  renderChips(); refreshLabels(); if (current) renderSheet();
-  if ($('#q').value) renderResults($('#q').value);
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  $('#tiltLbl').textContent = map && map.getPitch() > 10 ? t('tilt2d') : t('tilt3d');
+  refreshLabels(); if (map) refreshMarkers();
+  if (tour) goStop(tour.i);
 }
+function panelSize(s) { const p = $('#panel'); p.classList.remove('full', 'mini'); if (s) p.classList.add(s); document.body.classList.toggle('pfull', s === 'full'); document.body.classList.toggle('pmini', s === 'mini'); }
 
-/* ---------- boot ---------- */
+function loadScript(srcs) { return new Promise((res, rej) => { const tryN = i => { if (i >= srcs.length) return rej(); const s = document.createElement('script'); s.src = srcs[i]; s.onload = res; s.onerror = () => { s.remove(); tryN(i + 1); }; document.head.append(s); }; tryN(0); }); }
+
 async function boot() {
-  D = await loadData(); buildItems(); initMap(); applyLang();
-  const q = $('#q');
-  q.addEventListener('input', () => { $('#clearQ').hidden = !q.value; renderResults(q.value); });
-  q.addEventListener('keydown', e => {
-    const lis = [...document.querySelectorAll('#results li[data-i]')];
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); resIdx = Math.max(0, Math.min(lis.length-1, resIdx + (e.key === 'ArrowDown' ? 1 : -1))); lis.forEach((l,i) => l.setAttribute('aria-selected', i === resIdx)); }
-    else if (e.key === 'Enter') pick(resIdx < 0 ? 0 : resIdx);
-    else if (e.key === 'Escape') { $('#results').hidden = true; q.blur(); }
-  });
-  q.addEventListener('focus', () => q.value && renderResults(q.value));
-  $('#clearQ').onclick = () => { q.value = ''; $('#clearQ').hidden = true; $('#results').hidden = true; q.focus(); };
-  $('#lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang(); };
-  $('#closeSheet').onclick = closeSheet;
-  $('#locBtn').onclick = locate;
-  $('#guideBtn').onclick = openGuide;
-  document.querySelector('.grab').onclick = () => $('#sheet').classList.toggle('expanded');
-  map.on('click', () => { $('#results').hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
-
-  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)).trim(); if (!id) return; const it = BY_ID.get(id) || ITEMS.find(i => i.code === id.toUpperCase()); if (it) select(it, { push: false }); };
-  addEventListener('hashchange', fromHash); fromHash();
-  if (!store.get('seenGuide') && !location.hash) { store.set('seenGuide', 1); openGuide(); }
-
+  try { if (!window.maplibregl) await loadScript(['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js']); }
+  catch { $('#loading').innerHTML = '<span>Map library failed to load.</span>'; return; }
+  const all = await loadData(); D = all.places; FP = all.footprints; DESC = all.desc;
+  buildItems();
+  try { await initMap(); } catch (e) { $('#loading').innerHTML = `<span>${esc(t('noGL'))}</span>`; console.error(e); return; }
+  applyLang();
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  $('#grab').onclick = () => { const p = $('#panel'); panelSize(p.classList.contains('full') ? 'mini' : p.classList.contains('mini') ? '' : 'full'); };
+  document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); setTab('search'); } if (e.key === 'Escape' && tour) endTour(); });
+  setTab('places');
+  const place = QS.get('place'), tr = QS.get('tour');
+  if (tr) startTour(tr); else if (place && BY_ID.get(place)) openPlace(BY_ID.get(place), { fly: !QS.get('lat') });
+  if (!store.get('seenGuide3d') && !place && !tr) { store.set('seenGuide3d', 1); openGuide(); }
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__NCKU_DATA__) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 boot();
-})();
+}

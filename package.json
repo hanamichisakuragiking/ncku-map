@@ -1,0 +1,11 @@
+{
+  "name": "ncku-map",
+  "private": true,
+  "description": "NCKU 3D campus map & tours",
+  "scripts": {
+    "data": "node scripts/fetch-nckumap.mjs",
+    "preview": "node scripts/build-preview.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": { "maplibre-gl": "4.7.1" }
+}

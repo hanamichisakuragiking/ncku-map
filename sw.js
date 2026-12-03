@@ -1,7 +1,7 @@
 // Offline support: app shell + data cache-first (refreshed in background); map tiles cached as you browse.
-const SHELL = 'nckumap-shell-v1', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
-const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'data/places.json', 'manifest.webmanifest', 'icons/icon.svg',
-  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
+const SHELL = 'nckumap-shell-v2', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
+const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'data/places.json', 'data/footprints.json', 'data/descriptions.json', 'manifest.webmanifest', 'icons/icon.svg',
+  'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  const isTile = /tile\.openstreetmap\.org|wmts\.nlsc\.gov\.tw/.test(url.host);
+  const isTile = /tiles\.openfreemap\.org|arcgisonline\.com/.test(url.host);
   if (isTile) {
     e.respondWith(caches.open(TILES).then(async c => {
       const hit = await c.match(e.request); if (hit) return hit;

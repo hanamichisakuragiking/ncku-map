@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// Bundle index.html + css + js + data into one self-contained file (dist/preview.html) for sharing/offline demo.
+// Bundle the app into one self-contained file (dist/preview.html): HTML + CSS + JS + all data inlined.
+// If maplibre-gl is installed locally (npm i), its CSS is inlined too (needed for sandboxed previews).
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const r = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
-const [html, css, js, data] = await Promise.all([r('index.html'), r('css/app.css'), r('js/app.js'), r('data/places.json')]);
-const out = html
+const [html, css, js, places, footprints, desc] = await Promise.all(['index.html','css/app.css','js/app.js','data/places.json','data/footprints.json','data/descriptions.json'].map(r));
+let mlCss = null; try { mlCss = await r('node_modules/maplibre-gl/dist/maplibre-gl.css'); } catch {}
+const data = { places: JSON.parse(places), footprints: JSON.parse(footprints), desc: JSON.parse(desc) };
+let out = html
   .replace('<link rel="manifest" href="manifest.webmanifest">', '')
   .replace('<link rel="icon" href="icons/icon.svg" type="image/svg+xml">', '')
   .replace('<link rel="stylesheet" href="css/app.css">', () => `<style>\n${css}</style>`)
-  .replace('<script src="js/app.js"></script>', () => `<script>window.__NCKU_DATA__=${JSON.stringify(JSON.parse(data))};</script>\n<script>\n${js.replace(/<\/script/gi, '<\\/script')}</script>`);
+  .replace('<script src="js/app.js"></script>', () => `<script>window.__NCKU_DATA__=${JSON.stringify(data)};</script>\n<script>\n${js.replace(/<\/script/gi, '<\\/script')}</script>`);
+if (mlCss) out = out.replace(/<link rel="stylesheet" href="https:\/\/cdnjs[^>]+maplibre-gl\.min\.css">/, () => `<style>${mlCss}</style>`);
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/preview.html', import.meta.url), out);
-console.log('dist/preview.html', out.length, 'bytes');
+console.log('dist/preview.html', out.length, 'bytes', mlCss ? '(maplibre css inlined)' : '');
