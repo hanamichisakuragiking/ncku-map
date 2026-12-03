@@ -47,7 +47,7 @@ const T = {
 };
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
-let lang = QS.get('lang') || store.get('lang') || ((navigator.language||'').startsWith('zh') ? 'zh' : 'en');
+let lang = QS.get('lang') || store.get('lang') || 'zh'; // Chinese by default; ?lang=en or the Settings toggle switches
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
 const nm = it => lang === 'en' ? (it.en || it.zh) : (it.zh || it.en);
 const alt = it => lang === 'en' ? (it.en ? it.zh : '') : (it.en || '');
@@ -76,12 +76,12 @@ const KIND = { b:['#7a1f2b',''], pcar:['#1f6feb','P'], pmoto:['#0e9f6e','M'], pa
 const LL = it => [it.ll[1], it.ll[0]]; // [lng,lat] for MapLibre
 
 /* ---------------- data ---------------- */
-let D, FP, DESC, ITEMS = [], BY_ID = new Map(), CAMPUS = {};
+let D, FP, DESC, GR, ITEMS = [], BY_ID = new Map(), CAMPUS = {};
 async function loadData() {
   if (window.__NCKU_DATA__) return window.__NCKU_DATA__;
   const g = p => fetch(p).then(r => r.json());
-  const [places, footprints, desc] = await Promise.all([g('data/places.json'), g('data/footprints.json'), g('data/descriptions.json')]);
-  return { places, footprints, desc };
+  const [places, footprints, desc, ground] = await Promise.all([g('data/places.json'), g('data/footprints.json'), g('data/descriptions.json'), g('data/ground.json').catch(() => null)]);
+  return { places, footprints, desc, ground };
 }
 function buildItems() {
   D.campus.forEach(c => CAMPUS[c[0]] = { zh: c[1], en: c[2] });
@@ -108,24 +108,39 @@ function footprintGeoJSON() {
   return { type:'FeatureCollection', features: feats };
 }
 const FID = new Map(); // bid -> [feature ids]
+function decode(d, origin, close) {
+  let la = 0, lo = 0; const out = [];
+  for (let k = 0; k < d.length; k += 2) { la += d[k]; lo += d[k+1]; out.push([origin[1] + lo/1e5, origin[0] + la/1e5]); }
+  if (close) out.push(out[0]); return out;
+}
+// NCKU's own ground layers: always available, so the campus still reads as a map when basemap tiles can't load
+function groundGeoJSON() {
+  if (!GR) return { type:'FeatureCollection', features:[] };
+  const o = GR.origin, F = [], poly = (cls, d, props = {}) => F.push({ type:'Feature', properties:{ cls, ...props }, geometry:{ type:'Polygon', coordinates:[decode(d, o, true)] } });
+  GR.campus.forEach(([id, d]) => poly('campus', d, { id }));
+  GR.green.forEach(d => poly('green', d)); GR.sport.forEach(d => poly('sport', d)); GR.water.forEach(d => poly('water', d)); GR.road.forEach(d => poly('road', d));
+  GR.roadline.forEach(([name, d]) => F.push({ type:'Feature', properties:{ cls:'roadline', name }, geometry:{ type:'LineString', coordinates: decode(d, o, false) } }));
+  return { type:'FeatureCollection', features: F };
+}
+let baseOk = true;
 
 /* ---------------- map ---------------- */
 const STYLE_URL = { streets:'https://tiles.openfreemap.org/styles/liberty', light:'https://tiles.openfreemap.org/styles/positron' };
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 const SAT = { version:8, glyphs: GLYPHS, sources:{ sat:{ type:'raster', tileSize:256, maxzoom:19, attribution:'Imagery © Esri, Maxar, Earthstar Geographics',
   tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } }, layers:[{ id:'sat', type:'raster', source:'sat' }] };
-const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', type:'background', paint:{ 'background-color':'#ebe7e1' } }] };
+const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', type:'background', paint:{ 'background-color':'#e4e1da' } }] };
 let map, settings = Object.assign({ base:'streets', b3d:true, city3d:true, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d')) || {}; } catch { return {}; } })());
 const saveSettings = () => store.set('settings3d', JSON.stringify(settings));
 const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
 
 async function styleFor(base) {
-  if (base === 'satellite') return SAT;
+  if (base === 'satellite') { baseOk = true; return SAT; }
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch(STYLE_URL[base], { signal: ctl.signal }); clearTimeout(tm);
-    if (!r.ok) throw 0; return await r.json();
-  } catch { return FALLBACK; }
+    if (!r.ok) throw 0; baseOk = true; return await r.json();
+  } catch { baseOk = false; return FALLBACK; }
 }
 
 function addOverlays() {
@@ -136,6 +151,17 @@ function addOverlays() {
       map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none');
       try { map.setPaintProperty(l.id, 'fill-extrusion-color', '#d9d6d1'); map.setPaintProperty(l.id, 'fill-extrusion-opacity', .55); } catch {}
     }
+  }
+  map.addSource('ground', { type:'geojson', data: groundGeoJSON() });
+  const full = !baseOk, sat = settings.base === 'satellite';
+  map.addLayer({ id:'g-campus', type:'fill', source:'ground', filter:['==',['get','cls'],'campus'], paint:{ 'fill-color':'#f6efe6', 'fill-opacity': full ? 1 : sat ? 0 : .45 } });
+  map.addLayer({ id:'g-campus-line', type:'line', source:'ground', filter:['==',['get','cls'],'campus'], paint:{ 'line-color':'#7a1f2b', 'line-width':['interpolate',['linear'],['zoom'],14,.8,18,2], 'line-opacity':.55, 'line-dasharray':[3,2] } });
+  if (full) {
+    map.addLayer({ id:'g-green', type:'fill', source:'ground', filter:['==',['get','cls'],'green'], paint:{ 'fill-color':'#cfe3b8', 'fill-opacity':.9 } });
+    map.addLayer({ id:'g-sport', type:'fill', source:'ground', filter:['==',['get','cls'],'sport'], paint:{ 'fill-color':'#b9d99a', 'fill-outline-color':'#8fb873' } });
+    map.addLayer({ id:'g-water', type:'fill', source:'ground', filter:['==',['get','cls'],'water'], paint:{ 'fill-color':'#9ccbe8' } });
+    map.addLayer({ id:'g-roadline', type:'line', source:'ground', filter:['==',['get','cls'],'roadline'], layout:{ 'line-cap':'round', 'line-join':'round' }, paint:{ 'line-color':'#ffffff', 'line-width':['interpolate',['exponential',2],['zoom'],14,6,18,48] } });
+    map.addLayer({ id:'g-road', type:'fill', source:'ground', filter:['==',['get','cls'],'road'], paint:{ 'fill-color':'#ffffff' } });
   }
   if (!map.getSource('ncku')) map.addSource('ncku', { type:'geojson', data: footprintGeoJSON() });
   map.addLayer({ id:'ncku-3d', type:'fill-extrusion', source:'ncku', layout:{ visibility: settings.b3d ? 'visible' : 'none' }, paint:{
@@ -197,7 +223,7 @@ const shareURL = () => { const base = /^https?:/.test(location.href) ? location.
 const MK = { labels: [] }; let selMarker, meMarker, meLL = null;
 function markerEl(k, text, title) { const el = document.createElement('div'); el.className = 'stop'; el.style.cssText = `background:${KIND[k][0]};border-radius:9px;width:24px;height:24px;font-size:${text.length > 1 ? 9.5 : 12}px`; el.textContent = text; el.title = title; return el; }
 function refreshMarkers() {
-  for (const k in MK) if (k !== 'labels') { MK[k].forEach(m => m.remove()); delete MK[k]; }
+  for (const k in MK) if (k !== 'labels' && k !== 'roads') { MK[k].forEach(m => m.remove()); delete MK[k]; }
   const groups = { pay:[], pcar:[], pmoto:[], exit:[], bus:[], food:[], sight:[], aed:[], atm:[], sos:[], police:[] };
   for (const it of ITEMS) {
     if (it.kind === 'b') continue;
@@ -209,7 +235,17 @@ function refreshMarkers() {
     if (!settings.layers[k]) continue;
     MK[k] = groups[k].map(it => { const kk = k === 'pmoto' ? 'pmoto' : it._k; const el = markerEl(kk, KIND[kk][1], nm(it)); el.onclick = ev => { ev.stopPropagation(); openPlace(it); }; return new maplibregl.Marker({ element: el }).setLngLat(LL(it)).addTo(map); });
   }
-  refreshLabels();
+  refreshLabels(); roadLabels();
+}
+function roadLabels() {
+  (MK.roads || []).forEach(m => m.remove()); MK.roads = [];
+  if (baseOk || !GR) return;
+  const en = { '東豐路':'Dongfeng Rd.', '林森路二段':'Linsen Rd. Sec. 2', '長榮路三段':'Changrong Rd. Sec. 3', '勝利路':'Shengli Rd.', '前鋒路':'Qianfeng Rd.', '小東路':'Xiaodong Rd.', '大學路':'Daxue Rd.' };
+  GR.roadline.forEach(([name, d]) => { const c = decode(d, GR.origin, false), m = c[Math.floor(c.length / 2)], a = c[Math.max(0, Math.floor(c.length / 2) - 1)];
+    const p = c.length === 2 ? [(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2] : m;
+    const el = document.createElement('div'); el.textContent = lang === 'en' ? en[name] || name : name;
+    el.style.cssText = 'font:600 12px/1 system-ui,"Noto Sans TC",sans-serif;color:#6b5a52;background:rgba(255,255,255,.85);padding:3px 7px;border-radius:999px;pointer-events:none;white-space:nowrap';
+    MK.roads.push(new maplibregl.Marker({ element: el }).setLngLat(p).addTo(map)); });
 }
 function refreshLabels() {
   MK.labels.forEach(m => m.remove()); MK.labels = [];
@@ -535,7 +571,7 @@ function loadScript(srcs) { return new Promise((res, rej) => { const tryN = i =>
 async function boot() {
   try { if (!window.maplibregl) await loadScript(['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js']); }
   catch { $('#loading').innerHTML = '<span>Map library failed to load.</span>'; return; }
-  const all = await loadData(); D = all.places; FP = all.footprints; DESC = all.desc;
+  const all = await loadData(); D = all.places; FP = all.footprints; DESC = all.desc; GR = all.ground;
   buildItems();
   try { await initMap(); } catch (e) { $('#loading').innerHTML = `<span>${esc(t('noGL'))}</span>`; console.error(e); return; }
   applyLang();

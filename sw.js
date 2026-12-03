@@ -1,6 +1,6 @@
 // Offline support: app shell + data cache-first (refreshed in background); map tiles cached as you browse.
-const SHELL = 'nckumap-shell-v2', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
-const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'data/places.json', 'data/footprints.json', 'data/descriptions.json', 'manifest.webmanifest', 'icons/icon.svg',
+const SHELL = 'nckumap-shell-v3', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
+const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'data/places.json', 'data/footprints.json', 'data/descriptions.json', 'data/ground.json', 'manifest.webmanifest', 'icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
