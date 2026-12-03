@@ -198,9 +198,12 @@ function setSel(bid, on) { if (map.getSource('ncku')) setState(bid, 'sel', on); 
 async function initMap() {
   const cam = readCamera();
   map = new maplibregl.Map({ container:'map', style: await styleFor(settings.base), center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing,
-    maxPitch: 75, maxBounds: BOUNDS, minZoom: MIN_ZOOM, renderWorldCopies: false, attributionControl:{ compact:true }, hash:false, localIdeographFontFamily:"'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" });
+    maxPitch: 75, maxBounds: boundsFor(), minZoom: MIN_ZOOM, renderWorldCopies: false, attributionControl:{ compact:true }, hash:false, localIdeographFontFamily:"'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" });
   map.on('style.load', addOverlays);
+  map.setPadding(pad());
+  if (!QS.get('lat')) map.jumpTo({ center: HOME.center }); // re-centre with panel-aware padding
   map.on('load', () => { $('#loading').classList.add('done'); refreshMarkers(); });
+  addEventListener('resize', () => applyViewport(false));
   setTimeout(() => $('#loading').classList.add('done'), 8000);
   map.on('mousemove', 'ncku-3d', e => { const b = e.features[0]?.properties.bid; if (b !== hoverB) { if (hoverB) setState(hoverB,'hover',false); hoverB = b; if (b) setState(b,'hover',true); } map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'ncku-3d', () => { if (hoverB) setState(hoverB,'hover',false); hoverB = null; map.getCanvas().style.cursor = ''; });
@@ -216,7 +219,20 @@ async function initMap() {
   $('#loc').onclick = locate;
   $('#home').onclick = e => { e.preventDefault(); map.flyTo({ ...HOME, padding: pad() }); };
 }
-const pad = () => isMobile() ? { bottom: innerHeight * .44, top: 60, left: 0, right: 0 } : { right: 410, left: 60, top: 40, bottom: 40 };
+const collapsed = () => document.body.classList.contains('pcollapsed');
+const pad = () => isMobile() ? { bottom: innerHeight * .44, top: 60, left: 0, right: 0 } : { right: collapsed() ? 40 : 410, left: 60, top: 40, bottom: 40 };
+// Let the camera centre slide far enough that campus edges can be panned out from under the panel / bottom sheet
+function boundsFor() {
+  const [[w, so], [e, n]] = BOUNDS;
+  if (isMobile()) return [[w, so - 0.008], [e, n]];
+  return collapsed() ? BOUNDS : [[w, so], [e + 0.014, n]];
+}
+// Persistent padding = the visible map area, so "centre" means centre of what the user can actually see
+function applyViewport(recentre) {
+  if (!map) return;
+  map.setMaxBounds(boundsFor()); map.setPadding(pad());
+  if (recentre) map.jumpTo({ center: map.getCenter() });
+}
 
 /* camera <-> URL (b, lat, long, p, z — same shape as Circuit/Concept3D links) */
 function readCamera() {
@@ -594,6 +610,11 @@ async function boot() {
   try { await initMap(); } catch (e) { $('#loading').innerHTML = `<span>${esc(t('noGL'))}</span>`; console.error(e); return; }
   applyLang();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  $('#pcol').onclick = () => {
+    const c = document.body.classList.toggle('pcollapsed');
+    $('#pcol').textContent = c ? '‹' : '›'; $('#pcol').setAttribute('aria-label', c ? 'Show panel' : 'Hide panel');
+    setTimeout(() => { applyViewport(false); map.easeTo({ padding: pad(), duration: 400 }); }, 260);
+  };
   $('#grab').onclick = () => { const p = $('#panel'); panelSize(p.classList.contains('full') ? 'mini' : p.classList.contains('mini') ? '' : 'full'); };
   document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); setTab('search'); } if (e.key === 'Escape' && tour) endTour(); });
   setTab('places');

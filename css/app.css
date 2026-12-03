@@ -34,6 +34,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f2b8
 .panel{position:fixed;z-index:6;right:16px;top:16px;bottom:16px;width:380px;background:var(--bg);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .view{flex:1;overflow:auto;overscroll-behavior:contain}
 .grab{display:none}
+.panel{transition:transform .25s ease}
+body.pcollapsed .panel{transform:translateX(calc(100% + 24px))}
+.pcol{position:fixed;z-index:7;top:28px;right:396px;width:30px;height:56px;border:0;border-radius:12px 0 0 12px;background:var(--bg);color:var(--brand);font:700 20px/1 system-ui;box-shadow:-4px 4px 14px rgba(30,10,10,.14);transition:right .25s ease}
+body.pcollapsed .pcol{right:0;border-radius:12px 0 0 12px}
+@media (max-width:760px){.pcol{display:none}}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:var(--safe-b)}
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;color:var(--muted);position:relative}
 .tabs svg{width:22px;height:22px;fill:currentColor}
