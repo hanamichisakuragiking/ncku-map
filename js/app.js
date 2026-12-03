@@ -62,6 +62,8 @@ const dist = (a, b) => { const dLa = rad(b[0]-a[0]), dLo = rad(b[1]-a[1]); const
 const fmtD = m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(m < 10000 ? 1 : 0)} km`;
 const walkMin = m => Math.max(1, Math.round(m * 1.3 / 75)); // 1.3 detour factor, 75 m/min
 const norm = s => String(s||'').toLowerCase().normalize('NFKC').replace(/[臺]/g,'台').replace(/[\s.\-_,·|｜()（）]/g,'');
+// history.replaceState throws in sandboxed/srcdoc frames (e.g. file previews); URL sync is a nicety, never fatal.
+const setHash = h => { try { history.replaceState(null, '', h ? '#' + encodeURIComponent(h) : location.pathname + location.search); } catch {} };
 const toast = msg => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 1800); };
 
 const KIND = {
@@ -225,7 +227,7 @@ function select(it, { fly = true, push = true } = {}) {
     const px = map.project(it.ll, z); if (innerWidth < 860) px.y += innerHeight * 0.2;
     map.flyTo(map.unproject(px, z), z, { duration: .6 });
   }
-  if (push) history.replaceState(null, '', '#' + encodeURIComponent(it.id));
+  if (push) setHash(it.id);
   renderSheet();
 }
 
@@ -284,12 +286,13 @@ function row(x, d, extra) {
 function bestCarTarget(b) { const n = nearest(b.ll, x => x.kind === 'exit' && x.pay && x.car, 1)[0]; return n && n[0] < 900 ? n[1] : b; }
 
 async function share() {
-  const url = location.href.split('#')[0] + '#' + encodeURIComponent(current.id);
+  const base = /^https?:/.test(location.href) ? location.href.split('#')[0] : 'https://hanamichisakuragiking.github.io/ncku-map/';
+  const url = base + '#' + encodeURIComponent(current.id);
   const title = nm(current);
   try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch { return; }
   try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { prompt('URL', url); }
 }
-function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); if (hlMarker) map.removeLayer(hlMarker); current = null; history.replaceState(null, '', location.pathname + location.search); }
+function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); if (hlMarker) map.removeLayer(hlMarker); current = null; setHash(''); }
 
 /* ---------- location ---------- */
 function locate() {
