@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NCKU Campus Map · 成大校園地圖</title>
+<meta name="description" content="Find NCKU buildings, departments, gates and parking — bilingual campus map for visitors.">
+<meta name="theme-color" content="#7a1f2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="map" role="application" aria-label="Campus map"></div>
+
+<header class="topbar">
+  <div class="search">
+    <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="searchPh" aria-label="Search">
+    <button id="clearQ" class="icon-btn" hidden aria-label="Clear">✕</button>
+  </div>
+  <button id="lang" class="pill" aria-label="Switch language">中文</button>
+  <ul id="results" class="results" role="listbox" hidden></ul>
+</header>
+
+<nav class="chips" id="chips" aria-label="Layers"></nav>
+
+<div class="fabs">
+  <button id="guideBtn" class="fab" data-i18n-title="guide" title="Visitor guide">?</button>
+  <button id="locBtn" class="fab" data-i18n-title="locate" title="My location">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-1-7h2v3.06A8 8 0 0 1 19.94 11H23v2h-3.06A8 8 0 0 1 13 19.94V23h-2v-3.06A8 8 0 0 1 4.06 13H1v-2h3.06A8 8 0 0 1 11 4.06V1Zm1 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+  </button>
+  <button id="layerBtn" class="fab" data-i18n-title="basemap" title="Base map">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Zm-7.76 9.12L12 15l7.76-3.88L22 12.24 12 17.24 2 12.24l2.24-1.12Zm0 5L12 20l7.76-3.88L22 17.24 12 22.24 2 17.24l2.24-1.12Z"/></svg>
+  </button>
+</div>
+
+<section id="sheet" class="sheet" aria-live="polite" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <button id="closeSheet" class="icon-btn close" aria-label="Close">✕</button>
+  <div id="sheetBody"></div>
+</section>
+
+<dialog id="guide" class="guide"></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

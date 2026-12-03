@@ -1,0 +1,13 @@
+{
+  "name": "NCKU Campus Map · 成大校園地圖",
+  "short_name": "NCKU Map",
+  "description": "Find NCKU buildings, departments, gates and parking.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
