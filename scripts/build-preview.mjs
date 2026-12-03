@@ -9,8 +9,8 @@ const data = { places: JSON.parse(places), footprints: JSON.parse(footprints), d
 let out = html
   .replace('<link rel="manifest" href="manifest.webmanifest">', '')
   .replace('<link rel="icon" href="icons/icon.svg" type="image/svg+xml">', '')
-  .replace('<link rel="stylesheet" href="css/app.css">', () => `<style>\n${css}</style>`)
-  .replace('<script src="js/app.js"></script>', () => `<script>window.__NCKU_DATA__=${JSON.stringify(data)};</script>\n<script>\n${js.replace(/<\/script/gi, '<\\/script')}</script>`);
+  .replace('<link rel="stylesheet" href="css/app.css?v=dev">', () => `<style>\n${css}</style>`)
+  .replace('<script src="js/app.js?v=dev"></script>', () => `<script>window.__NCKU_DATA__=${JSON.stringify(data)};</script>\n<script>\n${js.replace(/<\/script/gi, '<\\/script')}</script>`);
 if (mlCss) out = out.replace(/<link rel="stylesheet" href="https:\/\/cdnjs[^>]+maplibre-gl\.min\.css">/, () => `<style>${mlCss}</style>`);
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/preview.html', import.meta.url), out);

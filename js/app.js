@@ -3,6 +3,8 @@
  * Data: public NCKU GIS (db.nckumap.ncku.edu.tw) snapshots in /data. */
 {
 'use strict';
+// Cache-busting: deploy stamps ?v=<commit> on the script tag; reuse it for data files
+const VER = ((document.currentScript && document.currentScript.src) || '').match(/[?&]v=([^&]+)/)?.[1] || '';
 
 /* ---------------- i18n ---------------- */
 const T = {
@@ -79,7 +81,7 @@ const LL = it => [it.ll[1], it.ll[0]]; // [lng,lat] for MapLibre
 let D, FP, DESC, GR, ITEMS = [], BY_ID = new Map(), CAMPUS = {};
 async function loadData() {
   if (window.__NCKU_DATA__) return window.__NCKU_DATA__;
-  const g = p => fetch(p).then(r => r.json());
+  const g = p => fetch(VER ? `${p}?v=${VER}` : p).then(r => r.json());
   const [places, footprints, desc, ground] = await Promise.all([g('data/places.json'), g('data/footprints.json'), g('data/descriptions.json'), g('data/ground.json').catch(() => null)]);
   return { places, footprints, desc, ground };
 }
