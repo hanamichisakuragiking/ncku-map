@@ -21,7 +21,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -40,7 +40,7 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
@@ -133,6 +133,9 @@ const FALLBACK = { version:8, glyphs: GLYPHS, sources:{}, layers:[{ id:'bg', typ
 let map, settings = Object.assign({ base:'streets', b3d:true, city3d:false, labels:true, layers:{ pay:true } }, (() => { try { return JSON.parse(store.get('settings3d_v2')) || {}; } catch { return {}; } })());
 const saveSettings = () => store.set('settings3d_v2', JSON.stringify(settings));
 const HOME = { center:[120.2195, 22.9985], zoom:16.4, pitch:58, bearing:-18 };
+// Visitors stay in the NCKU neighbourhood (Tainan campuses + surrounding streets, incl. Tainan Station)
+const BOUNDS = [[120.2075, 22.9855], [120.2305, 23.0075]], MIN_ZOOM = 15;
+const inArea = ll => ll[1] >= BOUNDS[0][0] && ll[1] <= BOUNDS[1][0] && ll[0] >= BOUNDS[0][1] && ll[0] <= BOUNDS[1][1];
 
 async function styleFor(base) {
   if (base === 'satellite') { baseOk = true; return SAT; }
@@ -186,7 +189,7 @@ function setSel(bid, on) { if (map.getSource('ncku')) setState(bid, 'sel', on); 
 async function initMap() {
   const cam = readCamera();
   map = new maplibregl.Map({ container:'map', style: await styleFor(settings.base), center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing,
-    maxPitch: 75, attributionControl:{ compact:true }, hash:false, localIdeographFontFamily:"'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" });
+    maxPitch: 75, maxBounds: BOUNDS, minZoom: MIN_ZOOM, renderWorldCopies: false, attributionControl:{ compact:true }, hash:false, localIdeographFontFamily:"'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" });
   map.on('style.load', addOverlays);
   map.on('load', () => { $('#loading').classList.add('done'); refreshMarkers(); });
   setTimeout(() => $('#loading').classList.add('done'), 8000);
@@ -339,6 +342,7 @@ function openPlace(it, { fly = true } = {}) {
 function select(it, fly) {
   if (selected?.kind === 'b') setSel(selected.id, false);
   selMarker?.remove(); selMarker = null; selected = it;
+  if (!inArea(it.ll)) { writeCamera(); return; }
   if (it.kind === 'b') setSel(it.id, true);
   else { const el = document.createElement('div'); el.className = 'pinm'; el.innerHTML = `<span>${esc(KIND[it._k][1] || '●')}</span>`; el.style.background = KIND[it._k][0]; selMarker = new maplibregl.Marker({ element: el, anchor:'bottom' }).setLngLat(LL(it)).addTo(map); }
   if (fly) map.flyTo({ center: LL(it), zoom: Math.max(map.getZoom(), it.kind === 'b' ? 17.6 : 18), pitch: Math.max(map.getPitch(), 55), bearing: map.getBearing(), padding: pad(), duration: 1400, essential: true });
@@ -360,7 +364,9 @@ function viewPlace(it) {
     <div class="tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}${warn ? `<span class="tag warn">${esc(warn)}</span>` : ''}</div>
     <div class="btns"><button class="btn" id="cp">⧉ ${esc(t('copyLoc'))}</button><button class="btn solid" id="gd">➜ ${esc(t('getDir'))}</button></div>
     ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}`;
-  if (it.kind === 'b' || it.kind === 'sight') {
+  if (!inArea(it.ll)) {
+    html += `<p class="note">${esc(t('remote'))}</p><a class="btn solid" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${it.ll[0]},${it.ll[1]}">${esc(t('openRemote'))}</a>`;
+  } else if (it.kind === 'b' || it.kind === 'sight') {
     const pk = vehicle === 'car' ? [...nearest(it.ll, x => x.kind === 'exit' && x.pay && x.car, 1), ...nearest(it.ll, x => x.kind === 'p' && x.car, 3)] : nearest(it.ll, x => x.kind === 'p' && x.moto, 4);
     html += `<div class="sec">${esc(t('nearPark'))}<span class="seg"><button data-v="car" aria-pressed="${vehicle==='car'}">${esc(t('car'))}</button><button data-v="moto" aria-pressed="${vehicle==='moto'}">${esc(t('moto'))}</button></span></div>
       <ul class="list">${pk.map(([d, p]) => row(p, d, p.kind === 'exit' ? t('payE') : `${t('spaces', vehicle === 'car' ? p.car : p.moto)} · ${t(p.access)}`)).join('')}</ul>`;
@@ -412,11 +418,11 @@ const STATION = { id:'_station', kind:'b', zh:'臺南火車站（後站）', en:
 let dirFrom = 'me', dirTo = null;
 function viewDirections(to) {
   if (to) dirTo = to; to = dirTo;
-  const opts = ITEMS.filter(i => i.kind === 'b' && i.code).sort((a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant' : 'en'));
+  const opts = ITEMS.filter(i => i.kind === 'b' && i.code && inArea(i.ll)).sort((a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant' : 'en'));
   const fromOpts = [['me', t('myLoc')], ['_station', t('station')], ['G210', t('hotel')], ...opts.map(i => [i.id, nm(i)])];
   let html = header(t('tDirections')) + `<div class="pad">
     <span class="lbl">${esc(t('from'))}</span><label class="field"><select id="df">${fromOpts.map(([v, l]) => `<option value="${esc(v)}" ${v === dirFrom ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-    <span class="lbl">${esc(t('to'))}</span><label class="field"><select id="dt"><option value="">${esc(t('choose'))}</option>${ITEMS.filter(i => i.kind === 'b' || i.kind === 'sight' || i.kind === 'p').map(i => `<option value="${esc(i.id)}" ${to && to.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></label>`;
+    <span class="lbl">${esc(t('to'))}</span><label class="field"><select id="dt"><option value="">${esc(t('choose'))}</option>${ITEMS.filter(i => (i.kind === 'b' || i.kind === 'sight' || i.kind === 'p') && inArea(i.ll)).map(i => `<option value="${esc(i.id)}" ${to && to.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></label>`;
   const from = dirFrom === 'me' ? (meLL ? { ll: meLL } : null) : dirFrom === '_station' ? STATION : BY_ID.get(dirFrom);
   if (to && from) {
     const d = dist(from.ll, to.ll);
@@ -542,7 +548,7 @@ function locate(cb) {
   navigator.geolocation.getCurrentPosition(p => {
     meLL = [p.coords.latitude, p.coords.longitude];
     if (!meMarker) { const el = document.createElement('div'); el.className = 'me'; meMarker = new maplibregl.Marker({ element: el }).setLngLat([meLL[1], meLL[0]]).addTo(map); } else meMarker.setLngLat([meLL[1], meLL[0]]);
-    if (typeof cb === 'function') cb(); else map.flyTo({ center:[meLL[1], meLL[0]], zoom: Math.max(map.getZoom(), 17), padding: pad() });
+    if (typeof cb === 'function') cb(); else if (inArea(meLL)) map.flyTo({ center:[meLL[1], meLL[0]], zoom: Math.max(map.getZoom(), 17), padding: pad() }); else toast(t('outside'));
   }, () => { $('#loc').classList.remove('on'); toast(t('locErr')); }, { enableHighAccuracy: true, timeout: 10000 });
 }
 const GUIDE = {
