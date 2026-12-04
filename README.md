@@ -1,5 +1,9 @@
 # NCKU 3D Campus Map & Tours · 成大 3D 校園地圖
 
+### 👉 [開啟地圖 Open the map: hanamichisakuragiking.github.io/ncku-map](https://hanamichisakuragiking.github.io/ncku-map/)
+
+[English version](https://hanamichisakuragiking.github.io/ncku-map/?lang=en) · [百年校史散步 / A Century of NCKU tour](https://hanamichisakuragiking.github.io/ncku-map/?tour=heritage)
+
 An interactive **3D** campus map with guided tours for **National Cheng Kung University**, in the style of virtual-tour platforms like Circuit/Concept3D (e.g. Colorado Mesa's tour map), built for visiting scholars and guests. Bilingual (English / 繁體中文), static, no API keys, deployable to GitHub Pages.
 
 - **Real 3D campus**: NCKU's own GIS building footprints, extruded by each building's recorded floor count (e.g. CSIE new building 12F, library 5F). Tilt, rotate, tap any building.
