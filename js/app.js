@@ -554,7 +554,8 @@ async function viewDirections(to) {
   bind();
   setRoute(r.pts);
   const bb = new maplibregl.LngLatBounds(); r.pts.forEach(p => bb.extend([p[1], p[0]]));
-  map.fitBounds(bb, { padding: { ...pad(), top: Math.max(pad().top, 90), left: Math.max(pad().left, 90), bottom: Math.max(pad().bottom, 60) }, maxZoom: 18, pitch: 40, duration: 1000 });
+  // map already has panel-aware padding (applyViewport); fitBounds padding is extra margin on top of it
+  map.fitBounds(bb, { padding: 70, maxZoom: 18.2, pitch: 40, bearing: map.getBearing(), duration: 1000 });
 }
 function setRoute(pts) { const s = map.getSource('route'); if (s) s.setData({ type:'FeatureCollection', features: pts.length > 1 ? [{ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts.map(p => [p[1], p[0]]) } }] : [] }); }
 

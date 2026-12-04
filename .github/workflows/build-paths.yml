@@ -16,8 +16,8 @@ jobs:
       - run: node scripts/fetch-paths.mjs
       - name: Commit if changed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "hanamichisakuragiking"
+          git config user.email "175994918+hanamichisakuragiking@users.noreply.github.com"
           git add data/paths.json
           git diff --cached --quiet && echo "no change" && exit 0
           git commit -m "data: rebuild walking-route graph from OpenStreetMap"
