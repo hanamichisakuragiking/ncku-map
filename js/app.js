@@ -23,7 +23,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', swap:'Swap', routing:'Finding a walking route…', noRoute:'Sorry — no walking route found between these two places.', minWalk:m=>`${m} min walk`, routeNote:'Walking route along campus paths and sidewalks (OpenStreetMap). Times assume an average walking pace; some gates may close at night.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -42,7 +42,7 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', swap:'對調', routing:'正在規劃步行路線…', noRoute:'抱歉，找不到這兩地之間的步行路線。', minWalk:m=>`步行約 ${m} 分鐘`, routeNote:'沿校園步道與人行道規劃之步行路線（OpenStreetMap 資料），時間以一般步行速度估算；部分校門夜間可能關閉。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
@@ -189,8 +189,8 @@ function addOverlays() {
   map.addLayer({ id:'ncku-flat', type:'fill', source:'ncku', layout:{ visibility: settings.b3d ? 'none' : 'visible' }, paint:{
     'fill-color':['case',['boolean',['feature-state','sel'],false],'#7a1f2b','#e2c4ad'], 'fill-outline-color':'#9a6b5b', 'fill-opacity':.9 } });
   map.addSource('route', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
-  map.addLayer({ id:'route-casing', type:'line', source:'route', paint:{ 'line-color':'#fff', 'line-width':8, 'line-opacity':.9 }, layout:{ 'line-cap':'round', 'line-join':'round' } });
-  map.addLayer({ id:'route', type:'line', source:'route', paint:{ 'line-color':'#7a1f2b', 'line-width':4, 'line-dasharray':[1.2,1.2] }, layout:{ 'line-cap':'round', 'line-join':'round' } });
+  map.addLayer({ id:'route-casing', type:'line', source:'route', paint:{ 'line-color':'#fff', 'line-width':['interpolate',['linear'],['zoom'],15,6,19,12], 'line-opacity':.95 }, layout:{ 'line-cap':'round', 'line-join':'round' } });
+  map.addLayer({ id:'route', type:'line', source:'route', paint:{ 'line-color':'#1f6feb', 'line-width':['interpolate',['linear'],['zoom'],15,3,19,7] }, layout:{ 'line-cap':'round', 'line-join':'round' } });
   FID.clear(); footprintGeoJSON().features.forEach(f => { const a = FID.get(f.properties.bid) || []; a.push(f.id); FID.set(f.properties.bid, a); });
   if (selected && selected.kind === 'b') setSel(selected.id, true);
   if (tour) drawTourRoute();
@@ -457,34 +457,104 @@ function viewSearch() {
   draw(); if (!isMobile()) q.focus();
 }
 
-/* ---------------- directions ---------------- */
+/* ---------------- directions: in-app walking routes ---------------- */
+// Walking graph from OpenStreetMap (data/paths.json), routed with A* in the browser. No server, no API key.
+let PG = null, PGP = null;
+function loadPaths() {
+  if (PG) return Promise.resolve(PG);
+  if (window.__NCKU_DATA__?.paths) PGP = Promise.resolve(window.__NCKU_DATA__.paths);
+  PGP = PGP || fetch(VER ? `data/paths.json?v=${VER}` : 'data/paths.json').then(r => r.json());
+  return PGP.then(raw => (PG = indexPaths(raw)));
+}
+function indexPaths(raw) {
+  const n = raw.v.length / 2, lat = new Float64Array(n), lng = new Float64Array(n), [oLa, oLo] = raw.origin;
+  let a = 0, b = 0;
+  for (let i = 0; i < n; i++) { a += raw.v[2*i]; b += raw.v[2*i+1]; lat[i] = oLa + a / 1e5; lng[i] = oLo + b / 1e5; }
+  const adj = Array.from({ length: n }, () => []), geom = [];
+  raw.e.forEach(([u, v, len, d], i) => {
+    const pts = [];
+    if (d) { let x = Math.round((lat[u] - oLa) * 1e5), y = Math.round((lng[u] - oLo) * 1e5); for (let k = 0; k < d.length; k += 2) { x += d[k]; y += d[k+1]; pts.push([oLa + x / 1e5, oLo + y / 1e5]); } }
+    geom.push(pts); adj[u].push([v, len / 10, i, false]); adj[v].push([u, len / 10, i, true]);
+  });
+  // grid index for snapping a point to the nearest walkable vertex
+  const G = 0.0005, grid = new Map(), key = (la, lo) => `${Math.floor(la / G)},${Math.floor(lo / G)}`;
+  for (let i = 0; i < n; i++) { const k = key(lat[i], lng[i]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+  const snap = ll => {
+    let best = -1, bd = Infinity;
+    for (let r = 0; r <= 3 && best < 0; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+      for (const i of grid.get(`${Math.floor(ll[0] / G) + dx},${Math.floor(ll[1] / G) + dy}`) || []) { const d = dist(ll, [lat[i], lng[i]]); if (d < bd) { bd = d; best = i; } }
+    }
+    return [best, bd];
+  };
+  return { n, lat, lng, adj, geom, snap };
+}
+function astar(P, s, t2) {
+  const n = P.n, g = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Array(n), done = new Uint8Array(n);
+  const H = i => dist([P.lat[i], P.lng[i]], [P.lat[t2], P.lng[t2]]);
+  const heap = [[H(s), s]]; g[s] = 0;
+  const push = x => { heap.push(x); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2*i+1, r = l+1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  while (heap.length) {
+    const [, u] = pop(); if (done[u]) continue; done[u] = 1; if (u === t2) break;
+    for (const [v, w, ei, rev] of P.adj[u]) { const nd = g[u] + w; if (nd < g[v]) { g[v] = nd; prev[v] = u; via[v] = [ei, rev]; push([nd + H(v), v]); } }
+  }
+  if (!isFinite(g[t2])) return null;
+  const pts = []; let v = t2;
+  while (v !== s) { const u = prev[v], [ei, rev] = via[v], mid = P.geom[ei]; pts.push([P.lat[v], P.lng[v]], ...(rev ? mid : mid.slice().reverse())); v = u; }
+  pts.push([P.lat[s], P.lng[s]]); return pts.reverse();
+}
+function walkRoute(P, a, b) {
+  const [sa, da] = P.snap(a), [sb, db] = P.snap(b);
+  if (sa < 0 || sb < 0) return null;
+  const core = sa === sb ? [[P.lat[sa], P.lng[sa]]] : astar(P, sa, sb);
+  if (!core) return null;
+  const pts = [a, ...core, b]; let m = 0; for (let i = 1; i < pts.length; i++) m += dist(pts[i-1], pts[i]);
+  return { pts, meters: m, snapGap: Math.max(da, db) };
+}
+
 const STATION = { id:'_station', kind:'b', zh:'臺南火車站（後站）', en:'Tainan Station (rear exit)', ll:[22.99716, 120.21310], _k:'b' };
-let dirFrom = 'me', dirTo = null;
-function viewDirections(to) {
+let dirFrom = null, dirTo = null;
+const placeOpts = () => {
+  const byName = (a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant' : 'en');
+  return [
+    [t('buildings'), ITEMS.filter(i => i.kind === 'b' && i.code && inArea(i.ll)).sort(byName)],
+    [t('sights'), ITEMS.filter(i => i.kind === 'sight').sort(byName)],
+    [t('payEntrance'), ITEMS.filter(i => i.kind === 'exit' && i.pay)],
+    [t('parking'), ITEMS.filter(i => i.kind === 'p' && inArea(i.ll)).sort(byName)],
+    [t('gates'), ITEMS.filter(i => i.kind === 'exit' && !i.pay).sort(byName)]
+  ];
+};
+const optHTML = (groups, sel, extra = []) => extra.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('') +
+  groups.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(i => `<option value="${esc(i.id)}" ${i.id === sel ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</optgroup>`).join('');
+async function viewDirections(to) {
   if (to) dirTo = to; to = dirTo;
-  const opts = ITEMS.filter(i => i.kind === 'b' && i.code && inArea(i.ll)).sort((a, b) => nm(a).localeCompare(nm(b), lang === 'zh' ? 'zh-Hant' : 'en'));
-  const fromOpts = [['me', t('myLoc')], ['_station', t('station')], ['G210', t('hotel')], ...opts.map(i => [i.id, nm(i)])];
+  if (!dirFrom) dirFrom = meLL && inArea(meLL) ? 'me' : '_station';
+  const groups = placeOpts();
   let html = header(t('tDirections')) + `<div class="pad">
-    <span class="lbl">${esc(t('from'))}</span><label class="field"><select id="df">${fromOpts.map(([v, l]) => `<option value="${esc(v)}" ${v === dirFrom ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-    <span class="lbl">${esc(t('to'))}</span><label class="field"><select id="dt"><option value="">${esc(t('choose'))}</option>${ITEMS.filter(i => (i.kind === 'b' || i.kind === 'sight' || i.kind === 'p') && inArea(i.ll)).map(i => `<option value="${esc(i.id)}" ${to && to.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></label>`;
-  const from = dirFrom === 'me' ? (meLL ? { ll: meLL } : null) : dirFrom === '_station' ? STATION : BY_ID.get(dirFrom);
-  if (to && from) {
-    const d = dist(from.ll, to.ll);
-    const car = to.kind === 'b' || to.kind === 'sight' ? nearest(to.ll, x => x.kind === 'exit' && x.pay && x.car, 1)[0] : null;
-    const gm = (dest, mode) => `https://www.google.com/maps/dir/?api=1${dirFrom === 'me' ? '' : `&origin=${from.ll[0]},${from.ll[1]}`}&destination=${dest[0]},${dest[1]}&travelmode=${mode}`;
-    html += `<div class="big">${esc(t('min', walkMin(d)))}</div><p class="alt" style="margin:0 0 12px">${esc(fmtD(d))} ${esc(t('straight'))}</p>
-      <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="${gm(to.ll, 'walking')}">🚶 ${esc(t('walk'))}</a><a class="btn" target="_blank" rel="noopener" href="${gm(to.ll, 'transit')}">🚌 ${esc(t('transit'))}</a></div>`;
-    if (car) html += `<div class="sec">${esc(t('parkFor'))}</div><ul class="list">${row(car[1], car[0], t('payE'))}</ul>
-      <a class="btn" style="width:100%" target="_blank" rel="noopener" href="${gm(car[1].ll, 'driving')}">🚗 ${esc(t('drive'))} → ${esc(nm(car[1]))}</a>`;
-    html += `<p class="note">${esc(t('dirNote'))}</p>`;
-    setRoute([from.ll, to.ll]);
-    const b = new maplibregl.LngLatBounds(); b.extend([from.ll[1], from.ll[0]]); b.extend(LL(to));
-    map.fitBounds(b, { padding: { ...pad(), top: 80, left: 80 }, maxZoom: 17.5, pitch: 45, duration: 1000 });
-  } else if (dirFrom === 'me' && !meLL) { html += `<button class="btn" id="getLoc" style="width:100%">◎ ${esc(t('myLoc'))}</button>`; setRoute([]); }
-  view.innerHTML = html + '</div>'; bind();
+    <span class="lbl">${esc(t('from'))}</span><label class="field"><select id="df">${optHTML(groups, dirFrom, [['me', t('myLoc')], ['_station', t('station')], ['G210', t('hotel')]])}</select></label>
+    <div style="text-align:center;margin:-4px 0 6px"><button class="btn" id="swap" style="min-height:34px;padding:4px 14px;border-width:1px">⇅ ${esc(t('swap'))}</button></div>
+    <span class="lbl">${esc(t('to'))}</span><label class="field"><select id="dt"><option value="">${esc(t('choose'))}</option>${optHTML(groups, to?.id)}</select></label><div id="dres"></div></div>`;
+  view.innerHTML = html; bind();
   $('#df').onchange = e => { dirFrom = e.target.value; viewDirections(); };
   $('#dt').onchange = e => { dirTo = BY_ID.get(e.target.value) || null; viewDirections(); };
-  $('#getLoc') && ($('#getLoc').onclick = () => locate(() => viewDirections()));
+  $('#swap').onclick = () => { const f = dirFrom; if (dirTo) { dirFrom = dirTo.id; dirTo = f === '_station' ? STATION : f === 'me' ? null : BY_ID.get(f) || null; } viewDirections(); };
+  const res = $('#dres');
+  const from = dirFrom === 'me' ? (meLL ? { ll: meLL } : null) : dirFrom === '_station' ? STATION : BY_ID.get(dirFrom);
+  if (dirFrom === 'me' && !meLL) { res.innerHTML = `<button class="btn" id="getLoc" style="width:100%">◎ ${esc(t('myLoc'))}</button>`; $('#getLoc').onclick = () => locate(() => viewDirections()); setRoute([]); return; }
+  if (dirFrom === 'me' && !inArea(meLL)) { res.innerHTML = `<p class="note">${esc(t('outside'))}</p>`; setRoute([]); return; }
+  if (!to || !from) { setRoute([]); return; }
+  res.innerHTML = `<p class="note">${esc(t('routing'))}</p>`;
+  let P; try { P = await loadPaths(); } catch { res.innerHTML = `<p class="note">${esc(t('noRoute'))}</p>`; return; }
+  const r = walkRoute(P, from.ll, to.ll);
+  if (!r) { res.innerHTML = `<p class="note">${esc(t('noRoute'))}</p>`; setRoute([]); return; }
+  const mins = Math.max(1, Math.round(r.meters / 75));
+  res.innerHTML = `<div class="big">${esc(t('minWalk', mins))}</div><p class="alt" style="margin:0 0 12px">${esc(fmtD(r.meters))} · ${esc(nm(from.id ? from : { zh: t('myLoc'), en: t('myLoc') }))} → ${esc(nm(to))}</p>
+    ${to.kind === 'b' ? `<div class="sec">${esc(t('nearPark'))}</div><ul class="list">${nearest(to.ll, x => x.kind === 'exit' && x.pay && x.car, 1).map(([d, x]) => row(x, d, t('payE'))).join('')}</ul>` : ''}
+    <p class="note">${esc(t('routeNote'))}</p>`;
+  bind();
+  setRoute(r.pts);
+  const bb = new maplibregl.LngLatBounds(); r.pts.forEach(p => bb.extend([p[1], p[0]]));
+  map.fitBounds(bb, { padding: { ...pad(), top: Math.max(pad().top, 90), left: Math.max(pad().left, 90), bottom: Math.max(pad().bottom, 60) }, maxZoom: 18, pitch: 40, duration: 1000 });
 }
 function setRoute(pts) { const s = map.getSource('route'); if (s) s.setData({ type:'FeatureCollection', features: pts.length > 1 ? [{ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates: pts.map(p => [p[1], p[0]]) } }] : [] }); }
 
@@ -532,6 +602,9 @@ function drawTourRoute() {
   tourMarkers.forEach(m => m.remove()); tourMarkers = [];
   if (!tour) return;
   setRoute(tour.stopsR.map(s => s.ll));
+  // follow real walkways between stops once the path graph is loaded
+  const tid = tour.id;
+  loadPaths().then(P => { if (!tour || tour.id !== tid) return; const pts = []; for (let i = 1; i < tour.stopsR.length; i++) { const r = walkRoute(P, tour.stopsR[i-1].ll, tour.stopsR[i].ll); (r ? r.pts : [tour.stopsR[i-1].ll, tour.stopsR[i].ll]).forEach(p => pts.push(p)); } setRoute(pts); }).catch(() => {});
   tour.stopsR.forEach((s, i) => { const el = document.createElement('div'); el.className = 'stop' + (i === tour.i ? ' on' : ''); el.textContent = i + 1; el.title = nm(s); el.onclick = ev => { ev.stopPropagation(); goStop(i); }; tourMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(LL(s)).addTo(map)); });
 }
 function goStop(i) {
