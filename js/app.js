@@ -23,7 +23,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', swap:'Swap', routing:'Finding a walking route…', noRoute:'Sorry — no walking route found between these two places.', minWalk:m=>`${m} min walk`, routeNote:'Walking route along campus paths and sidewalks (OpenStreetMap). Times assume an average walking pace; some gates may close at night.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', readAloud:'Read aloud', swap:'Swap', routing:'Finding a walking route…', noRoute:'Sorry — no walking route found between these two places.', minWalk:m=>`${m} min walk`, routeNote:'Walking route along campus paths and sidewalks (OpenStreetMap). Times assume an average walking pace; some gates may close at night.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -42,7 +42,7 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', swap:'對調', routing:'正在規劃步行路線…', noRoute:'抱歉，找不到這兩地之間的步行路線。', minWalk:m=>`步行約 ${m} 分鐘`, routeNote:'沿校園步道與人行道規劃之步行路線（OpenStreetMap 資料），時間以一般步行速度估算；部分校門夜間可能關閉。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', readAloud:'語音導覽', swap:'對調', routing:'正在規劃步行路線…', noRoute:'抱歉，找不到這兩地之間的步行路線。', minWalk:m=>`步行約 ${m} 分鐘`, routeNote:'沿校園步道與人行道規劃之步行路線（OpenStreetMap 資料），時間以一般步行速度估算；部分校門夜間可能關閉。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
@@ -562,9 +562,41 @@ function setRoute(pts) { const s = map.getSource('route'); if (s) s.setData({ ty
 /* ---------------- tours ---------------- */
 const TOURS = [
   { id:'heritage', c1:'#7a1f2b', c2:'#c2543f', icon:'史',
-    t:{ en:'Heritage Walk', zh:'校史散步' },
-    d:{ en:'From Qing-dynasty city walls and Japanese-era barracks to the post-war campus: NCKU’s century of architecture.', zh:'從清代城垣、日治兵營到戰後校園，走過成大百年建築。' },
-    stops:['b:A026','b:A012','s:榕園','s:成功湖','b:A027','b:A006','b:A023','b:B018','b:B017','b:G001','b:G070'] },
+    t:{ en:'A Century of NCKU', zh:'百年校史散步' },
+    d:{ en:'A walk through time: from the Qing city wall (1725) and Japanese-era barracks to a technical school founded in 1931 and today’s university.', zh:'沿著時間走一趟成大：從清代府城城垣（1725）、日治兵營，到1931年創立的工業學校與今日的綜合大學。' },
+    stops:['b:A026','b:A027','b:A012','s:榕園','b:B018','b:B017','b:G070','b:G001','b:A019','b:A028'],
+    story:[
+      { y:'1725', era:{ zh:'清代府城', en:'Qing-dynasty Tainan' },
+        zh:'旅程從校園裡最古老的遺跡開始。臺灣府城小東門一帶的城垣，1725年初建時只是木柵，1788年改築為三合土城牆，城基遺址至今仍保存在光復與成功校區之間。旁邊那座城門其實是「小西門」：它原本立在今西門路與府前路口，1969至1970年間因道路拓寬拆遷到成大保存，是府城僅存的四座城門之一。',
+        en:'We begin with the oldest remains on campus. The Tainan city wall near the Minor East Gate began in 1725 as a timber stockade and was rebuilt in rammed earth in 1788; its footings survive between Kuang-Fu and Cheng-Kung campuses. The gate tower beside it is actually the Minor West Gate. It stood near today’s Ximen and Fuqian roads until road widening in 1969–70 moved it here, and it is one of only four Tainan city gates still standing.' },
+      { y:'1912', era:{ zh:'日治軍營', en:'Japanese-era barracks' },
+        zh:'日本陸軍自1902年起在這一帶興建兵營。這棟1912年落成的建築是「臺灣步兵第二聯隊」的本部，也是光復校區三棟日治營舍古蹟之一。戰後這裡成為國軍營區，1966年成大購得後先作為文學院使用，如今是歷史系館。',
+        en:'The Japanese army began building barracks here in 1902. Completed in 1912, this was the headquarters of the Taiwan 2nd Infantry Regiment, one of three regimental buildings that survive on Kuang-Fu campus. After the war it became an army camp; NCKU acquired it in 1966, first for the College of Liberal Arts, and today it houses the History Department.' },
+      { y:'1912', era:{ zh:'日治軍營', en:'Japanese-era barracks' },
+        zh:'大成館同樣是步兵第二聯隊的兵舍，由日本陸軍的營繕單位設計，屬明治末、大正初期的作品。附近的禮賢樓則是當年的將校集會所。軍營的建築在戰後被一一轉為教室與系館，大成館今天是工業設計系館。',
+        en:'Ta-Cheng Hall was another of the regiment’s barracks, designed by the army’s own building office in the late Meiji–early Taishō era. Nearby Li-Hsien Hall served as the officers’ club. After the war the barracks were turned into classrooms and departments; Ta-Cheng Hall is now home to Industrial Design.' },
+      { y:'1923', era:{ zh:'日治軍營', en:'Japanese-era barracks' },
+        zh:'1923年4月21日，日本皇太子裕仁（後來的昭和天皇）到此校閱部隊，之後親手種下一棵榕樹——就是榕園中央最大的那棵老榕，也是這裡最早種下的榕樹。1925、1926年，兩位親王又在它西側各種了一棵。老榕在1994年曾經生病，此後靠捐款持續照護，如今已超過百歲，是許多臺南人心中的成大地標。',
+        en:'On 21 April 1923, Crown Prince Hirohito (later Emperor Shōwa) reviewed the troops here and then planted a banyan—the great tree at the centre of the garden, and the first one planted here. Two princes each added another to its west in 1925 and 1926. The old tree fell ill in 1994 and has been cared for with donated funds ever since. Now more than a century old, it is the landmark many Tainan residents think of first.' },
+      { y:'1931', era:{ zh:'臺南高等工業學校', en:'Tainan Higher Technical School' },
+        zh:'成大真正的起點在這裡。1931年，臺灣總督府在臺南創立「臺南高等工業學校」，最初只有機械、電氣、應用化學三科。這棟1933年完工的本館是當年學校的行政中心，戰後曾作為辦公大樓與數學系館，如今是成大博物館。',
+        en:'This is where NCKU itself begins. In 1931 the colonial government founded the Tainan Higher Technical School, with just three departments: mechanical, electrical and applied chemistry. This main building, completed in 1933, was the school’s administrative centre; after the war it served as offices and the Mathematics building, and today it is the NCKU Museum.' },
+      { y:'1934', era:{ zh:'臺南高等工業學校', en:'Tainan Higher Technical School' },
+        zh:'這棟建築1934年落成時就叫「講堂」，是全校集會的場所。注意外牆紅褐色、表面凹凸的「十三溝面磚」，是當年講究的做法。1973年改名「格致堂」，呼應校訓「窮理致知」。',
+        en:'Opened in 1934 simply as “the Auditorium”, this was where the whole school gathered. Look for the ridged red-brown “thirteen-groove” tiles, a refined touch of the period. It was renamed Ge-Chi Hall in 1973, echoing the university motto, “Exhaust reason to reach knowledge”.' },
+      { y:'1956', era:{ zh:'省立成功大學', en:'Provincial Cheng Kung University' },
+        zh:'戰後學校幾度改名：1946年成為「臺灣省立工學院」，1950年增購勝利校區。1956年8月升格為「臺灣省立成功大學」；為了慶祝，校方請建築系賀陳詞教授設計這座紀念校門，於同年9月19日落成。它不屬於任何一個校區，就立在大學路與勝利路口。',
+        en:'After 1945 the school changed names several times, becoming the Taiwan Provincial College of Engineering in 1946, and bought the Sheng-Li campus in 1950. In August 1956 it became Provincial Cheng Kung University. To celebrate, an architecture professor, Ho-Chen Tzu, designed this memorial gate, completed on 19 September 1956. It belongs to no campus at all—it stands on the corner of Daxue and Shengli roads.' },
+      { y:'1959', era:{ zh:'美援時期', en:'The US-aid era' },
+        zh:'1952年起，成大在美援支持下與美國普渡大學合作，校園陸續興建新建築。1959年落成的總圖書館由成大建築系師生與普渡顧問傅立爾（W. I. Freel）共同設計，是臺灣美援時期現代主義建築的代表作。2016年登錄為歷史建築，今為「成大未來館」。',
+        en:'From 1952, US aid funded a partnership with Purdue University, and new buildings rose across campus. The main library of 1959, designed by NCKU architecture faculty with Purdue adviser W. I. Freel, is a landmark of Taiwan’s US-aid modernism. Listed as a historic building in 2016, it is now NCKU Future Hall.' },
+      { y:'1966', era:{ zh:'跨過勝利路', en:'Across Shengli Road' },
+        zh:'1966年，成大購得原陸軍光復營區，校園跨過勝利路向西擴展——你剛才走過的城垣、兵營與榕園，就是這樣成為成大的一部分。這部BK24蒸汽機關車1954年來到成大，作為交通管理的教具，後來隨系所從成功校區搬到光復校區；它約在1904年製造，是臺灣現存第三古老的蒸汽機關車。',
+        en:'In 1966 NCKU bought the army’s Kuang-Fu camp and expanded west across Shengli Road—which is how the city wall, the barracks and the banyan garden you passed became part of the university. This BK24 steam locomotive arrived in 1954 as a teaching aid for transportation management and later moved with its department to Kuang-Fu campus. Built around 1904, it is the third-oldest surviving steam locomotive in Taiwan.' },
+      { y:'1971', era:{ zh:'國立成功大學', en:'National Cheng Kung University' },
+        zh:'1971年，學校改制為「國立成功大學」。1991年完成的雲平大樓成為新的行政中心。從一所只有三個科的工業學校，到今天擁有九大學院的綜合大學——這就是成大走過的近百年。謝謝你一起走完這段路！',
+        en:'In 1971 the school became National Cheng Kung University, and the Yun-Ping Building, completed in 1991, became its administrative heart. From a technical school with three departments to a university of nine colleges—that is NCKU’s near-century in one walk. Thank you for walking it with us!' }
+    ] },
   { id:'firstday', c1:'#0f766e', c2:'#3aa58f', icon:'訪',
     t:{ en:'First-Day Visitor', zh:'訪客第一天' },
     d:{ en:'The places a visiting scholar needs on day one: the front gate, administration and international office, library, hotel and hospital.', zh:'訪問學者第一天會用到的地方：校門、行政與國際處、圖書館、住宿與醫院。' },
@@ -606,7 +638,7 @@ function drawTourRoute() {
   // follow real walkways between stops once the path graph is loaded
   const tid = tour.id;
   loadPaths().then(P => { if (!tour || tour.id !== tid) return; const pts = []; for (let i = 1; i < tour.stopsR.length; i++) { const r = walkRoute(P, tour.stopsR[i-1].ll, tour.stopsR[i].ll); (r ? r.pts : [tour.stopsR[i-1].ll, tour.stopsR[i].ll]).forEach(p => pts.push(p)); } setRoute(pts); }).catch(() => {});
-  tour.stopsR.forEach((s, i) => { const el = document.createElement('div'); el.className = 'stop' + (i === tour.i ? ' on' : ''); el.textContent = i + 1; el.title = nm(s); el.onclick = ev => { ev.stopPropagation(); goStop(i); }; tourMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(LL(s)).addTo(map)); });
+  tour.stopsR.forEach((s, i) => { const el = document.createElement('div'); el.className = 'stop' + (i === tour.i ? ' on' : ''); el.textContent = i + 1; el.title = (tour.story?.[i] ? tour.story[i].y + ' · ' : '') + nm(s); el.onclick = ev => { ev.stopPropagation(); goStop(i); }; tourMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(LL(s)).addTo(map)); });
 }
 function goStop(i) {
   if (!tour) return; tour.i = Math.max(0, Math.min(tour.stopsR.length - 1, i));
@@ -618,22 +650,39 @@ function goStop(i) {
   const padding = isMobile() ? { bottom: 230, top: 40, left: 0, right: 0 } : { right: 410, bottom: 200, left: 40, top: 40 };
   map.flyTo({ center: LL(s), zoom: 18.2, pitch: 62, bearing, padding, duration: 2600, essential: true });
   const dd = s.kind === 'b' && DESC.d[s.id] ? (lang === 'en' ? DESC.d[s.id][1] || DESC.d[s.id][0] : DESC.d[s.id][0] || DESC.d[s.id][1]) : '';
-  const note = TOUR_NOTES[s.id]?.[lang] || dd || alt(s);
+  const st = tour.story?.[tour.i];
+  const note = st ? st[lang] : (TOUR_NOTES[s.id]?.[lang] || dd || alt(s));
   const n = tour.stopsR.length, last = tour.i === n - 1;
-  $('#tourbar').innerHTML = `<div class="top"><span class="num">${tour.i + 1}</span><h3>${esc(nm(s))}</h3><button class="x" id="tx" aria-label="${esc(t('endTour'))}">✕</button></div>
-    <div style="font-size:12px;color:var(--muted)">${esc(tour.t[lang])} · ${esc(t('stopOf', tour.i + 1, n))}</div>
-    <div class="prog"><i style="width:${(tour.i + 1) / n * 100}%"></i></div><p>${esc(note)}</p>
+  const timeline = tour.story ? `<div class="tl" role="list">${tour.story.map((x, k) => `<button role="listitem" data-k="${k}" class="${k === tour.i ? 'on' : ''}${k < tour.i ? ' past' : ''}" title="${esc(x.era[lang])}">${esc(x.y)}</button>`).join('')}</div>` : `<div class="prog"><i style="width:${(tour.i + 1) / n * 100}%"></i></div>`;
+  $('#tourbar').innerHTML = `<div class="top">${st ? `<span class="yr">${esc(st.y)}</span>` : `<span class="num">${tour.i + 1}</span>`}<h3>${esc(nm(s))}</h3>
+    ${'speechSynthesis' in window ? `<button class="x" id="tsp" aria-pressed="${!!tour.speak}" aria-label="${esc(t('readAloud'))}" title="${esc(t('readAloud'))}">${tour.speak ? '🔊' : '🔈'}</button>` : ''}<button class="x" id="tx" aria-label="${esc(t('endTour'))}">✕</button></div>
+    <div style="font-size:12px;color:var(--muted)">${st ? `<b style="color:var(--brand)">${esc(st.era[lang])}</b> · ` : ''}${esc(tour.t[lang])} · ${esc(t('stopOf', tour.i + 1, n))}</div>
+    ${timeline}<p>${esc(note)}</p>
     <div class="ctl"><button class="btn" id="tp" ${tour.i === 0 ? 'disabled style="opacity:.4"' : ''}>‹ ${esc(t('prev'))}</button>
     <button class="btn" id="ta" aria-pressed="${tour.auto}">${tour.auto ? '❚❚' : '▶'} ${esc(t('auto'))}</button>
     <button class="btn solid" id="tn">${last ? esc(t('endTour')) : esc(t('next')) + ' ›'}</button></div>`;
   $('#tx').onclick = () => endTour(); $('#tp').onclick = () => goStop(tour.i - 1);
   $('#tn').onclick = () => last ? (toast(t('finished')), endTour()) : goStop(tour.i + 1);
   $('#ta').onclick = () => { tour.auto = !tour.auto; schedule(); goStop(tour.i); };
+  document.querySelectorAll('#tourbar .tl button').forEach(b => b.onclick = () => goStop(+b.dataset.k));
+  if ($('#tsp')) $('#tsp').onclick = () => { tour.speak = !tour.speak; if (!tour.speak) speechSynthesis.cancel(); goStop(tour.i); };
+  speak(tour.speak ? note : '');
   schedule(); writeCamera();
 }
-function schedule() { clearTimeout(autoTimer); if (tour?.auto) autoTimer = setTimeout(() => { if (!tour) return; tour.i < tour.stopsR.length - 1 ? goStop(tour.i + 1) : (toast(t('finished')), endTour()); }, 11000); }
+const advance = () => { if (!tour) return; tour.i < tour.stopsR.length - 1 ? goStop(tour.i + 1) : (toast(t('finished')), endTour()); };
+function schedule() { clearTimeout(autoTimer); if (tour?.auto && !tour.speak) autoTimer = setTimeout(advance, 14000); }
+// Read-aloud narration (browser speech synthesis); with auto-play on, the tour advances when the narration ends
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); if (!text) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'zh' ? 'zh-TW' : 'en-US'; u.rate = lang === 'zh' ? 1 : .95;
+  const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith(u.lang)); if (v) u.voice = v;
+  const myTour = tour, myStop = tour?.i;
+  u.onend = () => { if (tour && tour === myTour && tour.i === myStop && tour.auto && tour.speak) autoTimer = setTimeout(advance, 1500); };
+  speechSynthesis.speak(u);
+}
 function endTour(silent) {
-  clearTimeout(autoTimer); tourMarkers.forEach(m => m.remove()); tourMarkers = [];
+  clearTimeout(autoTimer); try { speechSynthesis.cancel(); } catch {} tourMarkers.forEach(m => m.remove()); tourMarkers = [];
   if (!tour) return; tour = null; setRoute([]); $('#tourbar').hidden = true; document.body.classList.remove('touring');
   if (selected?.kind === 'b') setSel(selected.id, false); selected = null;
   if (!silent) { map.flyTo({ ...HOME, padding: pad(), duration: 1600 }); writeCamera(); }
