@@ -23,7 +23,7 @@ const T = {
     straight:'straight-line distance', openGM:'Open in Google Maps', dirNote:'Times are estimates along a straight line ×1.3. Use Google Maps for turn-by-turn.',
     parkFor:'Where to park for this place', language:'Language', basemap:'Base map', streets:'Streets', light:'Light', satellite:'Satellite',
     b3d:'3D NCKU buildings', city3d:'3D city buildings', labels:'Building labels', layers:'Points on map', guide:'Visitor guide', openGuide:'Open visitor guide',
-    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', readAloud:'Read aloud', swap:'Swap', routing:'Finding a walking route…', noRoute:'Sorry — no walking route found between these two places.', minWalk:m=>`${m} min walk`, routeNote:'Walking route along campus paths and sidewalks (OpenStreetMap). Times assume an average walking pace; some gates may close at night.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
+    data:d=>`Data: NCKU GIS snapshot ${d}. Building heights from NCKU floor records.`, locErr:'Could not get your location.', theme:'Appearance', auto:'System', themeLight:'Light', themeDark:'Dark', sysLangIs:l=>`Your device language: ${l}`, readAloud:'Read aloud', swap:'Swap', routing:'Finding a walking route…', noRoute:'Sorry — no walking route found between these two places.', minWalk:m=>`${m} min walk`, routeNote:'Walking route along campus paths and sidewalks (OpenStreetMap). Times assume an average walking pace; some gates may close at night.', disclaimerT:'Disclaimer', disclaimer:'This map is provided for reference only. Building, parking and other information is compiled from NCKU’s public GIS data and may not reflect recent changes. If anything differs, the official NCKU campus map at nckumap.ncku.edu.tw prevails. This site does not provide individual support; for questions, please contact the relevant NCKU offices directly.', official:'Official NCKU campus map', clearIcons:n=>`Clear icons from the map (${n} layer${n>1?'s':''})`, pin:'Keep these icons on the map', unpin:'Remove these icons from the map', tempNote:'Icons show on the map while you browse this list and disappear when you go back.', pinnedNote:'These icons stay on the map. Tap the button above to remove them.', outside:'You are outside the NCKU area shown on this map.', remote:'This campus is outside the area of this map.', openRemote:'Open in Google Maps', pedOnly:'Pedestrians only',
     k_b:'Building', k_p:'Parking', k_exit:'Gate', k_bus:'Bus stop', k_food:'Food', k_shop:'Shop', k_aed:'AED', k_sight:'Landmark', k_atm:'ATM / Bank', k_sos:'Emergency kiosk', k_police:'Campus police',
     noGL:'Your browser cannot display the 3D map (WebGL is unavailable).', home:'Campus overview', tilt3d:'3D', tilt2d:'2D'
   },
@@ -42,14 +42,22 @@ const T = {
     straight:'直線距離', openGM:'以 Google 地圖開啟', dirNote:'時間以直線距離 ×1.3 估算，詳細路線請用 Google 地圖。',
     parkFor:'到此地點的停車建議', language:'語言', basemap:'底圖', streets:'街道', light:'淺色', satellite:'衛星',
     b3d:'成大 3D 建築', city3d:'市區 3D 建築', labels:'建築名稱', layers:'地圖上的點位', guide:'訪客指南', openGuide:'開啟訪客指南',
-    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', readAloud:'語音導覽', swap:'對調', routing:'正在規劃步行路線…', noRoute:'抱歉，找不到這兩地之間的步行路線。', minWalk:m=>`步行約 ${m} 分鐘`, routeNote:'沿校園步道與人行道規劃之步行路線（OpenStreetMap 資料），時間以一般步行速度估算；部分校門夜間可能關閉。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
+    data:d=>`資料：成大地理資訊系統 ${d} 快照；建築高度依校方樓層資料。`, locErr:'無法取得你的位置。', theme:'外觀', auto:'跟隨系統', themeLight:'淺色', themeDark:'深色', sysLangIs:l=>`裝置語言：${l}`, readAloud:'語音導覽', swap:'對調', routing:'正在規劃步行路線…', noRoute:'抱歉，找不到這兩地之間的步行路線。', minWalk:m=>`步行約 ${m} 分鐘`, routeNote:'沿校園步道與人行道規劃之步行路線（OpenStreetMap 資料），時間以一般步行速度估算；部分校門夜間可能關閉。', disclaimerT:'免責聲明', disclaimer:'本地圖僅供參考。建築、停車等資訊整理自成大公開地理資訊系統，可能未即時反映最新異動；如有出入，請以成大官方校園地圖 nckumap.ncku.edu.tw 為準。本站不提供個別諮詢服務，相關問題請逕洽成大各權責單位。', official:'成大官方校園地圖', clearIcons:n=>`清除地圖上的圖示（${n} 類）`, pin:'固定在地圖上顯示', unpin:'從地圖移除這些圖示', tempNote:'瀏覽此清單時圖示會顯示在地圖上，返回後自動隱藏。', pinnedNote:'這些圖示會一直顯示在地圖上，按上方按鈕即可移除。', outside:'你目前不在本地圖的成大範圍內。', remote:'此校區不在本地圖範圍內。', openRemote:'以 Google 地圖開啟', pedOnly:'僅供行人',
     k_b:'建築', k_p:'停車場', k_exit:'校門', k_bus:'公車站', k_food:'餐飲', k_shop:'商店', k_aed:'AED', k_sight:'景點', k_atm:'ATM／銀行', k_sos:'緊急求救亭', k_police:'駐警隊',
     noGL:'你的瀏覽器無法顯示 3D 地圖（不支援 WebGL）。', home:'校園總覽', tilt3d:'3D', tilt2d:'2D'
   }
 };
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
 const QS = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
-let lang = QS.get('lang') || store.get('lang') || 'zh'; // Chinese by default; ?lang=en or the Settings toggle switches
+// Language: ?lang= in the link > the user's choice in Settings > the device/browser language (navigator.languages[0])
+const sysLang = () => /^zh/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'zh' : 'en';
+let langPref = store.get('lang') || 'auto';          // 'auto' | 'zh' | 'en'
+let lang = QS.get('lang') || (langPref === 'auto' ? sysLang() : langPref);
+// Theme: 'auto' follows the system; 'light'/'dark' override it
+let themePref = store.get('theme') || 'auto';
+const applyTheme = () => { if (themePref === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = themePref; };
+applyTheme();
+addEventListener('languagechange', () => { if (langPref === 'auto' && !QS.get('lang')) { lang = sysLang(); applyLang(); if (tab === 'settings') viewSettings(); } });
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
 const nm = it => lang === 'en' ? (it.en || it.zh) : (it.zh || it.en);
 const alt = it => lang === 'en' ? (it.en ? it.zh : '') : (it.en || '');
@@ -693,13 +701,15 @@ const LAYER_KEYS = [['pay','payEntrance'],['pcar','carPark'],['pmoto','motoPark'
 function viewSettings() {
   const sw = (id, on, label) => `<label class="row"><span>${esc(label)}</span><input type="checkbox" class="switch" id="${id}" ${on ? 'checked' : ''}></label>`;
   view.innerHTML = header(t('tSettings')) + `<div class="pad">
-    <div class="row"><span>${esc(t('language'))}</span><span class="seg"><button data-lang="en" aria-pressed="${lang==='en'}">English</button><button data-lang="zh" aria-pressed="${lang==='zh'}">中文</button></span></div>
+    <div class="row"><span>${esc(t('language'))}</span><span class="seg"><button data-lang="auto" aria-pressed="${langPref==='auto'}" title="${esc(t('sysLangIs', sysLang() === 'zh' ? '中文' : 'English'))}">${esc(t('auto'))}</button><button data-lang="zh" aria-pressed="${langPref==='zh'}">中文</button><button data-lang="en" aria-pressed="${langPref==='en'}">English</button></span></div>
+    <div class="row"><span>${esc(t('theme'))}</span><span class="seg">${['auto','light','dark'].map(v => `<button data-theme-v="${v}" aria-pressed="${themePref===v}">${esc(t(v === 'auto' ? 'auto' : v === 'light' ? 'themeLight' : 'themeDark'))}</button>`).join('')}</span></div>
     <div class="row"><span>${esc(t('basemap'))}</span><span class="seg">${['streets','light','satellite'].map(b => `<button data-base="${b}" aria-pressed="${settings.base===b}">${esc(t(b))}</button>`).join('')}</span></div>
     ${sw('s3d', settings.b3d, t('b3d'))}${sw('scity', settings.city3d, t('city3d'))}${sw('slab', settings.labels, t('labels'))}
     <div class="sec">${esc(t('layers'))}</div>${LAYER_KEYS.map(([k, l]) => sw('L_' + k, !!settings.layers[k], t(l))).join('')}
     <button class="btn" id="og" style="width:100%;margin-top:16px">${esc(t('openGuide'))}</button>
     <p class="note">${esc(t('data', D.updated))}</p>${disclaimerHTML()}</div>`;
-  view.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); viewSettings(); });
+  view.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { langPref = b.dataset.lang; store.set('lang', langPref); lang = langPref === 'auto' ? sysLang() : langPref; applyLang(); viewSettings(); });
+  view.querySelectorAll('[data-theme-v]').forEach(b => b.onclick = () => { themePref = b.dataset.themeV; store.set('theme', themePref); applyTheme(); viewSettings(); });
   view.querySelectorAll('[data-base]').forEach(b => b.onclick = async () => { settings.base = b.dataset.base; saveSettings(); viewSettings(); map.setStyle(await styleFor(settings.base), { diff:false }); });
   $('#s3d').onchange = e => { settings.b3d = e.target.checked; saveSettings(); map.setLayoutProperty('ncku-3d', 'visibility', settings.b3d ? 'visible' : 'none'); map.setLayoutProperty('ncku-flat', 'visibility', settings.b3d ? 'none' : 'visible'); };
   $('#scity').onchange = e => { settings.city3d = e.target.checked; saveSettings(); map.getStyle().layers.filter(l => l.type === 'fill-extrusion' && !l.id.startsWith('ncku')).forEach(l => map.setLayoutProperty(l.id, 'visibility', settings.city3d ? 'visible' : 'none')); };

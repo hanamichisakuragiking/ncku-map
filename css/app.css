@@ -12,7 +12,10 @@ LAYOUT: full-bleed map; floating right panel (desktop) / bottom sheet (mobile) w
   color-scheme:light dark; /* native controls (select popups, scrollbars) follow the app theme */
   font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{--ink:#ececf1;--muted:#a6a7ae;--bg:#1c1c1f;--soft:#26262a;--line:#34343a;--shadow:0 10px 30px rgba(0,0,0,.55)}}
+/* Theme: follows the system unless the user picks 淺色/深色 in Settings (data-theme on <html>) */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#ececf1;--muted:#a6a7ae;--bg:#1c1c1f;--soft:#26262a;--line:#34343a;--shadow:0 10px 30px rgba(0,0,0,.55)}}
+:root[data-theme=dark]{--ink:#ececf1;--muted:#a6a7ae;--bg:#1c1c1f;--soft:#26262a;--line:#34343a;--shadow:0 10px 30px rgba(0,0,0,.55)}
+:root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;color:var(--ink);background:#e9e6e1;overflow:hidden}
 #map{position:fixed;inset:0}
@@ -92,7 +95,8 @@ body.pcollapsed .pcol{right:0;border-radius:12px 0 0 12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .tag{font-size:12px;background:var(--soft);border-radius:7px;padding:4px 8px;color:var(--muted)}
 .tag.warn{background:#fff1e0;color:#8a4b00}
-@media (prefers-color-scheme:dark){.tag.warn{background:#3b2a12;color:#f6c177}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.warn{background:#3b2a12;color:#f6c177}}
+:root[data-theme=dark] .tag.warn{background:#3b2a12;color:#f6c177}
 .desc{font-size:15px;line-height:1.6;margin:10px 0}
 .sec{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
@@ -162,4 +166,5 @@ body.pcollapsed .pcol{right:0;border-radius:12px 0 0 12px}
 .field select{cursor:pointer}
 .field select option,.field select optgroup{background:var(--bg);color:var(--ink)}
 .field select optgroup{font-weight:700;color:var(--brand)}
-@media (prefers-color-scheme:dark){.field select optgroup{color:#f2a5b0}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .field select optgroup{color:#f2a5b0}}
+:root[data-theme=dark] .field select optgroup{color:#f2a5b0}
