@@ -1,24 +1,34 @@
-name: Refresh campus data
+name: Refresh campus data (manual)
+# db.nckumap.ncku.edu.tw does not answer GitHub's cloud runners, so the twice-yearly refresh runs on a
+# campus machine instead (see ops/README.md). This manual workflow is kept for a self-hosted runner or
+# in case NCKU ever opens the server to outside traffic.
 on:
-  schedule:
-    - cron: '17 19 * * 0'   # Mondays 03:17 Taipei
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner label (ubuntu-latest, or self-hosted)'
+        default: ubuntu-latest
 permissions:
   contents: write
   pull-requests: write
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Check NCKU GIS is reachable
+        run: curl -fsS -m 20 -o /dev/null 'https://db.nckumap.ncku.edu.tw/geoNckuGis/wfs?service=WFS&request=GetCapabilities' || { echo "::error::db.nckumap.ncku.edu.tw is not reachable from this runner — use ops/refresh.sh on a campus machine."; exit 1; }
       - run: node scripts/fetch-nckumap.mjs
+      - run: node scripts/fetch-gis-geometry.mjs
       - name: Open PR if data changed
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v7
         with:
           branch: data-refresh
           commit-message: 'data: refresh from NCKU GIS'
+          author: hanamichisakuragiking <175994918+hanamichisakuragiking@users.noreply.github.com>
+          committer: hanamichisakuragiking <175994918+hanamichisakuragiking@users.noreply.github.com>
           title: 'data: refresh from NCKU GIS'
-          body: Automated weekly refresh of `data/places.json` from db.nckumap.ncku.edu.tw. Review the diff before merging.
+          body: Refresh of places, 3D footprints and ground layers from db.nckumap.ncku.edu.tw. Review the diff before merging.

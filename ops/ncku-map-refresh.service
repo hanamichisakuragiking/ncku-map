@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh NCKU map data from NCKU GIS and open a GitHub pull request
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# GH_TOKEN=github_pat_...   (chmod 600 this file)
+EnvironmentFile=%h/.config/ncku-map-refresh.env
+ExecStart=%h/ncku-map/ops/refresh.sh

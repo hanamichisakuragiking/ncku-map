@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh NCKU map data every 6 months (mid-February and mid-August, after each semester's changes)
+
+[Timer]
+OnCalendar=*-02,08-15 03:17:00 Asia/Taipei
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

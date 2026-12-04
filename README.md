@@ -32,9 +32,13 @@ Refresh it:
 ```bash
 node scripts/fetch-nckumap.mjs        # keeps the curated English names; adds new buildings that have a code
 node scripts/fetch-nckumap.mjs --all  # include every structure (sheds, substations, …)
+node scripts/fetch-gis-geometry.mjs   # 3D footprints + floor counts, campus outline, roads, fields, ponds, green
 ```
 
-A weekly GitHub Action (`refresh-data.yml`) runs the script and opens a PR when anything changes.
+**Automatic refresh every 6 months:** the NCKU GIS server doesn't answer GitHub's cloud runners, so the
+refresh runs from a campus Linux machine with a systemd timer (15 Feb / 15 Aug) and opens a pull request
+for review. Setup: [`ops/README.md`](ops/README.md). Walking routes (`paths.json`, from OpenStreetMap)
+rebuild themselves weekly in GitHub Actions.
 
 Schema (arrays keep the file small):
 

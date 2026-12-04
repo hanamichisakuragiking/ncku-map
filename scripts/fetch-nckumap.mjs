@@ -92,5 +92,7 @@ const data = {
   sos: await pts('niag_sos', 'sos'),
   police: await pts('gis_police', 'police')
 };
+// Safety net: never let a half-broken server response wipe the map.
+for (const k of ['b', 'p', 'exit']) if (data[k].length < old[k].length * 0.8) { console.error(`✗ ${k}: ${data[k].length}, was ${old[k].length} — looks like a bad response, not writing.`); process.exit(1); }
 await writeFile(OUT, JSON.stringify(data, null, 1) + '\n');
 console.log(`wrote ${b.length} buildings, ${p.length} parking, ${data.exit.length} gates → data/places.json`);
