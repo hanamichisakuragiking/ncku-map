@@ -1,5 +1,5 @@
 // Offline support: app shell + data cache-first (refreshed in background); map tiles cached as you browse.
-const SHELL = 'nckumap-shell-v5', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
+const SHELL = 'nckumap-shell-v6', TILES = 'nckumap-tiles-v1', MAX_TILES = 1500;
 const ASSETS = ['./', 'index.html', 'css/app.css', 'js/app.js', 'data/places.json', 'data/footprints.json', 'data/descriptions.json', 'data/ground.json', 'data/paths.json', 'manifest.webmanifest', 'icons/icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js'];
 
@@ -21,7 +21,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   // network-first for app shell & data (fresh after every deploy); cache only as offline fallback
-  e.respondWith(fetch(e.request).then(res => {
+  // the page itself must revalidate (GitHub Pages sends max-age=600); assets carry ?v=<commit> so they can cache
+  const isPage = e.request.mode === 'navigate' || /\/$|\.html$/.test(url.pathname);
+  e.respondWith(fetch(isPage ? new Request(e.request, { cache: 'no-cache' }) : e.request).then(res => {
     if (res.ok && (url.origin === location.origin || /cdnjs/.test(url.host))) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
